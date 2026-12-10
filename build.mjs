@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, 'dist');
 
-const ROUTES = ['about', 'bankomat', 'blog', 'components', 'everquests', 'invert', 'pulse', 'umo'];
+const ROUTES = ['about', 'bankomat', 'blog', 'components', 'everquests', 'invert', 'pulse', 'flexfi', 'smart', 'ultima', 'umo'];
 
 /* ── clean ───────────────────────────────────────────────────────────────── */
 fs.rmSync(DIST, { recursive: true, force: true });
