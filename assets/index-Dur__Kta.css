@@ -39,3 +39,12 @@
 .smart-banner-section .rd-project--smart-banner .rd-project__image{top:0;left:0;width:100%;height:100%}
 /* Smart homepage preview: fill the card and stay centred */
 .rd-project--smart .rd-project__image{inset:0;width:100%;height:100%;object-position:center}
+/* Ultima Business case: same visual system as FlexFi / ULTIMA / SMART */
+.ultimabusiness-case-page{--umo-header-bg:#12200ccc}
+.ultimabusiness-case-page .umo-case-content>.editorial-image{margin-top:28px}
+.ultimabusiness-case-page .ultima-list li strong{color:var(--umo-text);font-weight:500}
+.ultimabusiness-case-page .case-prose h3{margin:24px 0 12px;color:var(--umo-text);font-size:20px;font-weight:500;line-height:1.4}
+.ultimabusiness-banner-section .rd-project--ultima-business-banner{margin-top:28px;aspect-ratio:1440/499;background:#0b1220}
+.ultimabusiness-banner-section .rd-project--ultima-business-banner .rd-project__image{top:0;left:0;width:100%;height:100%}
+/* Ultima Business homepage preview: fill the card and stay centred */
+.rd-project--ultima-business .rd-project__image{inset:0;width:100%;height:100%;object-position:center}
