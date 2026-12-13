@@ -69,7 +69,10 @@
 .branding-case-page{--umo-header-bg:#101010cc}
 .branding-case-page .umo-case-content>.editorial-image{margin-top:28px}
 .branding-case-page .ultima-list li strong{color:var(--umo-text);font-weight:500}
-.branding-banner-section .rd-project--branding-banner-company,.branding-banner-section .rd-project--branding-banner-personal{margin-top:28px;aspect-ratio:1440/499;background:#0b1220}
-.branding-banner-section .rd-project--branding-banner-company .rd-project__image,.branding-banner-section .rd-project--branding-banner-personal .rd-project__image{top:0;left:0;width:100%;height:100%}
+.branding-case-page.case-editorial .branding-result-h{margin-top:28px;font-size:20px;font-weight:500;line-height:1.4}
+.branding-banner-section .rd-project--branding-banner-company,.branding-banner-section .rd-project--branding-banner-personal,.branding-banner-section .rd-project--branding-banner-realestate,.branding-banner-section .rd-project--branding-banner-flexfi,.branding-banner-section .rd-project--branding-banner-ultima{margin-top:28px;aspect-ratio:1440/499;background:#0b1220}
+.branding-banner-section .rd-project--branding-banner-company .rd-project__image,.branding-banner-section .rd-project--branding-banner-personal .rd-project__image,.branding-banner-section .rd-project--branding-banner-realestate .rd-project__image,.branding-banner-section .rd-project--branding-banner-flexfi .rd-project__image,.branding-banner-section .rd-project--branding-banner-ultima .rd-project__image{top:0;left:0;width:100%;height:100%}
 /* Branding homepage preview: fill the card and stay centred */
 .rd-project--branding .rd-project__image{inset:0;width:100%;height:100%;object-position:center}
+/* Behance sub-headings sit one level below case section headings */
+.case-editorial .case-section-h3{margin:0 0 28px;color:var(--umo-text);font-size:20px;font-weight:500;line-height:1.4;letter-spacing:0}
