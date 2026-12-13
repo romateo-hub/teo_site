@@ -4,7 +4,7 @@
  *
  * Whitelist strategy — nothing extra can leak into production by accident:
  *   index.html            main SPA shell
- *   <route>/index.html    pre-rendered route shells (about, pulse, ...)
+ *   <route>/index.html    pre-rendered route shells (about, branding, ...)
  *   img/                  OpenGraph, favicons, avatars (romateo-avatars)
  *   vercel.json           SPA rewrites for unknown paths
  *   assets/               all static assets (bundle, css, images, fonts, cv, og)
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, 'dist');
 
-const ROUTES = ['about', 'bankomat', 'blog', 'components', 'everquests', 'invert', 'pulse', 'flexfi', 'smart', 'ultima', 'ultima-business', 'jrny', 'branding', 'umo'];
+const ROUTES = ['about', 'blog', 'components', 'flexfi', 'smart', 'ultima', 'ultima-business', 'jrny', 'branding'];
 
 /* ── clean ───────────────────────────────────────────────────────────────── */
 fs.rmSync(DIST, { recursive: true, force: true });
