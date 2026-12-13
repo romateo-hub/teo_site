@@ -48,3 +48,28 @@
 .ultimabusiness-banner-section .rd-project--ultima-business-banner .rd-project__image{top:0;left:0;width:100%;height:100%}
 /* Ultima Business homepage preview: fill the card and stay centred */
 .rd-project--ultima-business .rd-project__image{inset:0;width:100%;height:100%;object-position:center}
+/* JRNY case: same visual system as the other editorial cases */
+.jrny-case-page{--umo-header-bg:#101c2bcc}
+.jrny-case-page .umo-case-content>.editorial-image{margin-top:28px}
+.jrny-case-page .ultima-list li strong{color:var(--umo-text);font-weight:500}
+.jrny-case-page .case-prose h3{margin:24px 0 12px;color:var(--umo-text);font-size:20px;font-weight:500;line-height:1.4}
+.jrny-banner-section .rd-project--jrny-banner{margin-top:28px;aspect-ratio:1440/499;background:#0b1220}
+.jrny-banner-section .rd-project--jrny-banner .rd-project__image{top:0;left:0;width:100%;height:100%}
+/* JRNY homepage preview: fill the card and stay centred */
+.rd-project--jrny .rd-project__image{inset:0;width:100%;height:100%;object-position:center}
+/* Floating back-to-top: same tokens as header icon buttons */
+.rd-to-top{position:fixed;right:24px;bottom:24px;z-index:80;width:44px;height:44px;padding:0;border:1px solid #ffffff26;border-radius:999px;background:#ffffff1a;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .28s var(--ease),transform .28s var(--ease),background .2s}
+.rd-to-top.is-visible{opacity:1;pointer-events:auto;transform:none}
+.rd-to-top:hover{background:#ffffff2e}
+.rd-to-top:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.rd-to-top svg{width:20px;height:20px}
+@media (width<=700px){.rd-to-top{right:16px;bottom:16px;width:40px;height:40px}}
+@media (prefers-color-scheme: light){.rd-to-top{border-color:#00000014;background:#17181a0d;color:#17181a}.rd-to-top:hover{background:#17181a1a}.rd-to-top:focus-visible{outline-color:#17181a}}
+/* Logo & Branding case: same visual system as the other editorial cases */
+.branding-case-page{--umo-header-bg:#101010cc}
+.branding-case-page .umo-case-content>.editorial-image{margin-top:28px}
+.branding-case-page .ultima-list li strong{color:var(--umo-text);font-weight:500}
+.branding-banner-section .rd-project--branding-banner-company,.branding-banner-section .rd-project--branding-banner-personal{margin-top:28px;aspect-ratio:1440/499;background:#0b1220}
+.branding-banner-section .rd-project--branding-banner-company .rd-project__image,.branding-banner-section .rd-project--branding-banner-personal .rd-project__image{top:0;left:0;width:100%;height:100%}
+/* Branding homepage preview: fill the card and stay centred */
+.rd-project--branding .rd-project__image{inset:0;width:100%;height:100%;object-position:center}
