@@ -72,7 +72,7 @@ console.log(`dist/ built: ${copied.length} files, ${(total / 1024 / 1024).toFixe
 for (const [d, b] of Object.entries(byFolder)) console.log(`  ${d}: ${b} bytes`);
 
 /* sanity checks the build fails on */
-const mustHave = ['dist/index.html', 'dist/vercel.json', 'dist/img/favicon.ico', 'dist/img/OpenGraph.png', 'dist/assets/index-DWhZCUnu.js', 'dist/assets/index-Dur__Kta.css'];
+const mustHave = ['dist/index.html', 'dist/vercel.json', 'dist/img/favicon.ico', 'dist/img/OpenGraph.png', 'dist/assets/index-c7d26b88.js', 'dist/assets/index-Dur__Kta.css'];
 let ok = true;
 for (const f of mustHave) {
   if (!fs.existsSync(path.join(ROOT, f))) { console.error(`  MISSING ${f}`); ok = false; }
