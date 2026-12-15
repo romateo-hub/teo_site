@@ -1,15 +1,12 @@
-# Dev artifacts
-index.html.orig.bak
-assets_manifest.json
-assets_pass2.json
-redirect_patch_report.txt
-serve.js
+# OS
+.DS_Store
+
+# Dependencies / tooling
+node_modules/
+.vercel/
 
 # Build output
 dist/
 
-# OS / tooling
-.DS_Store
-node_modules/
-.vercel/
-assets/index-DWhZCUnu.js.bak
+# Local dev server (not deployed)
+serve.js

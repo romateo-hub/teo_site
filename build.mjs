@@ -78,8 +78,27 @@ for (const f of mustHave) {
   if (!fs.existsSync(path.join(ROOT, f))) { console.error(`  MISSING ${f}`); ok = false; }
 }
 const leaks = copied.filter(
-  (f) => (/\.orig\.bak$|redirect_patch_report|^serve\.js$/.test(f.file)) || (!f.file.startsWith('assets/') && /\.json$/.test(f.file) && f.file !== 'vercel.json'),
+  (f) => (f.file === 'serve.js') || (!f.file.startsWith('assets/') && /\.json$/.test(f.file) && f.file !== 'vercel.json'),
 );
 if (leaks.length) { console.error('  LEAKED FILES:', leaks.map((f) => f.file)); ok = false; }
+
+/* every asset the HTML/bundle/CSS points at must ship in dist (guards against silent 404s) */
+const shipped = new Set(copied.map((f) => f.file));
+const shippedBase = new Set(copied.map((f) => path.basename(f.file)));
+const brokenRefs = new Set();
+const scanRefs = (text) => {
+  for (const m of text.matchAll(/\/(?:assets|img)\/[^\s"'`<>())\\]+/g)) {
+    const ref = m[0].split(/[?#]/)[0].replace(/[),;]+$/, '');
+    if (ref.includes('${') || !/\.[a-z0-9]+$/i.test(ref)) continue;
+    if (!shipped.has(decodeURIComponent(ref).slice(1))) brokenRefs.add(ref);
+  }
+  for (const m of text.matchAll(/"([^"]+\.(?:png|webp|jpe?g|svg))":\[/g)) {
+    if (!shippedBase.has(m[1])) brokenRefs.add(`(case dims) ${m[1]}`);
+  }
+};
+for (const f of copied.filter((f) => /\.(?:html|js|css)$/.test(f.file))) {
+  scanRefs(fs.readFileSync(path.join(DIST, f.file), 'utf8'));
+}
+if (brokenRefs.size) { console.error('  BROKEN REFS:', [...brokenRefs].join(', ')); ok = false; }
 console.log(ok ? 'sanity: OK' : 'sanity: FAILED');
 process.exitCode = ok ? 0 : 1;
