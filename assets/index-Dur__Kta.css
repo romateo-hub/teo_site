@@ -147,3 +147,6 @@
 .rd-impact__hl{color:#fff;font-weight:400}
 @media (prefers-color-scheme:light){.rd-impact__hl{color:#17181a}}
 .rd-impact__card{justify-content:flex-start;aspect-ratio:auto}
+.rd-header__instagram{margin-right:-4px}
+@media (width>700px){.rd-header__instagram{margin-right:-8px}}
+@media (width<=380px){.rd-header__instagram{margin-right:0}}
