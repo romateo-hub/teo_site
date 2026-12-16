@@ -165,3 +165,27 @@ html[data-theme="light"] .rd-theme-toggle__moon{display:block}
 
 /* About hero years: dark in light theme (same tone as home experience counter) */
 html[data-theme="light"] .about-hero__stat{color:#17181a}
+
+/* Mobile hero rotator: wrap slogans within 16px side margins */
+@media (width<=700px){
+.rd-hero{width:calc(100% - 32px)}
+.rd-hero h1.rd-hero__rotator{white-space:normal}
+.rd-hero__line{white-space:normal;width:100%}
+.rd-hero__mask{display:grid;width:100%;height:auto}
+.rd-hero__slide{white-space:normal;overflow-wrap:break-word}
+}
+/* Mobile: language + theme controls live in the burger menu (above nav items) */
+@media (width<=700px){
+.rd-header__actions .rd-language,.rd-header__actions .rd-theme-toggle{display:none}
+.rd-header[data-menu-open="true"] .rd-language{display:flex;position:fixed;top:84px;left:50%;transform:translateX(calc(-50% - 26px));z-index:6}
+.rd-header[data-menu-open="true"] .rd-theme-toggle{display:grid;position:fixed;top:84px;left:calc(50% + 34px);z-index:6}
+}
+/* Light theme: job role darker than date, using existing light tokens */
+html[data-theme="light"] .rd-job__role{color:#17181a}
+html[data-theme="light"] .rd-job__date{color:#6f6e68}
+
+/* Light theme, mobile menu contacts: same treatment as footer actions */
+html[data-theme="light"] .rd-menu-contacts .contact-icon-button:not(.contact-icon-button--telegram):not(.contact-icon-button--cv){color:#17181a;background:#f1f1f0}
+html[data-theme="light"] .rd-menu-contacts .contact-icon-button:not(.contact-icon-button--telegram):not(.contact-icon-button--cv):is(:hover,:active){background:#e6e6e4}
+html[data-theme="light"] .rd-menu-contacts .contact-icon-button:not(.contact-icon-button--telegram) img{filter:invert()}
+html[data-theme="light"] .rd-menu-contacts .contact-icon-button:focus-visible{outline-color:#17181a}
