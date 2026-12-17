@@ -189,3 +189,48 @@ html[data-theme="light"] .rd-menu-contacts .contact-icon-button:not(.contact-ico
 html[data-theme="light"] .rd-menu-contacts .contact-icon-button:not(.contact-icon-button--telegram):not(.contact-icon-button--cv):is(:hover,:active){background:#e6e6e4}
 html[data-theme="light"] .rd-menu-contacts .contact-icon-button:not(.contact-icon-button--telegram) img{filter:invert()}
 html[data-theme="light"] .rd-menu-contacts .contact-icon-button:focus-visible{outline-color:#17181a}
+
+/* CV download modal — opens from "Полное резюме" / "Full CV" links and CV buttons.
+   Styled on the existing tokens: #171717 cards + 24px radius (rd-impact__card),
+   pill buttons (pill-button / contact-icon-button), --ease motion curve. */
+body.cv-modal-open{overflow:hidden}
+.cv-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,2,3,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s linear .3s}
+.cv-modal.is-open{opacity:1;visibility:visible;transition:opacity .3s var(--ease)}
+.cv-modal__panel{position:relative;width:min(540px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;background:#171717;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:30px 28px 14px;box-shadow:0 24px 80px rgba(0,0,0,.5);opacity:0;transform:translateY(16px) scale(.96);transition:transform .4s var(--ease),opacity .3s var(--ease)}
+.cv-modal.is-open .cv-modal__panel{opacity:1;transform:translateY(0) scale(1)}
+.cv-modal__close{position:absolute;top:14px;right:14px;width:40px;height:40px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.1);color:#fff;transition:background .25s,transform .25s}
+.cv-modal__close:hover{background:rgba(255,255,255,.18);transform:scale(1.06)}
+.cv-modal__close:active{transform:scale(.96)}
+.cv-modal__close:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cv-modal__close svg{width:18px;height:18px;display:block}
+.cv-modal__title{margin:0 48px 30px 0;font-size:clamp(22px,4vw,28px);font-weight:500;line-height:1.2;letter-spacing:normal}
+.cv-modal__row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid rgba(255,255,255,.08);opacity:0;transform:translateY(10px)}
+.cv-modal.is-open .cv-modal__row{animation:cvModalRowIn .5s var(--ease) forwards;animation-delay:calc(90ms + 70ms * var(--i,0))}
+@keyframes cvModalRowIn{to{opacity:1;transform:translateY(0)}}
+.cv-modal__subtitle{margin:0;font-size:17px;font-weight:500;line-height:1.35}
+.cv-modal__actions{display:flex;gap:8px;flex:none}
+.cv-modal__btn{display:inline-flex;align-items:center;justify-content:center;min-width:66px;padding:13px 20px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:500;line-height:1;text-decoration:none;transition:background .25s,transform .25s}
+.cv-modal__btn:hover{background:rgba(255,255,255,.18);transform:translateY(-2px)}
+.cv-modal__btn:active{transform:translateY(0) scale(.97)}
+.cv-modal__btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (width<=540px){
+  .cv-modal{padding:16px}
+  .cv-modal__panel{padding:26px 20px 8px}
+  .cv-modal__title{margin-bottom:26px}
+  .cv-modal__row{flex-direction:column;align-items:flex-start;gap:12px}
+}
+/* CV modal — light theme */
+html[data-theme="light"] .cv-modal{background:rgba(23,24,26,.38)}
+html[data-theme="light"] .cv-modal__panel{background:#fff;color:#17181a;border-color:rgba(23,24,26,.08);box-shadow:0 24px 80px rgba(23,24,26,.22)}
+html[data-theme="light"] .cv-modal__close{background:rgba(23,24,26,.06);color:#17181a}
+html[data-theme="light"] .cv-modal__close:hover{background:rgba(23,24,26,.12)}
+html[data-theme="light"] .cv-modal__close:focus-visible{outline-color:#17181a}
+html[data-theme="light"] .cv-modal__row{border-top-color:rgba(23,24,26,.08)}
+html[data-theme="light"] .cv-modal__btn{background:rgba(23,24,26,.06);color:#17181a}
+html[data-theme="light"] .cv-modal__btn:hover{background:rgba(23,24,26,.12)}
+html[data-theme="light"] .cv-modal__btn:focus-visible{outline-color:#17181a}
+@media (prefers-reduced-motion:reduce){
+  .cv-modal,.cv-modal__panel,.cv-modal__close,.cv-modal__btn{transition:none}
+  .cv-modal__panel{transform:none}
+  .cv-modal__row{opacity:1;transform:none;animation:none}
+}
