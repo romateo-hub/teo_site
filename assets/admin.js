@@ -22,6 +22,7 @@
       imgError: 'Не удалось загрузить картинку из Instagram. Попробуйте другую ссылку.',
       loadError: 'Не удалось загрузить посты',
       serverUnavailable: 'Сервер админки недоступен. Запустите локальный сервер: npm run dev',
+      serverNotConfigured: 'На сервере не задан пароль админа (в Vercel нужна переменная ADMIN_PASSWORD_HASH)',
       navHome: 'Главная', navPortfolio: 'Портфолио', navExperience: 'Опыт', navAbout: 'Обо мне', navBlog: 'Блог',
       themeLight: 'Светлая тема', themeDark: 'Тёмная тема', menuOpen: 'Открыть меню', menuClose: 'Закрыть меню',
       showPassword: 'Показать пароль', hidePassword: 'Скрыть пароль', invalidDate: 'Некорректная дата',
@@ -39,6 +40,7 @@
       imgError: 'Could not load the image from Instagram. Try another link.',
       loadError: 'Failed to load posts',
       serverUnavailable: 'Admin server unavailable. Run the local server: npm run dev',
+      serverNotConfigured: 'Admin password is not configured on the server (set ADMIN_PASSWORD_HASH on Vercel)',
       navHome: 'Home', navPortfolio: 'Portfolio', navExperience: 'Experience', navAbout: 'About', navBlog: 'Blog',
       themeLight: 'Light theme', themeDark: 'Dark theme', menuOpen: 'Open menu', menuClose: 'Close menu',
       showPassword: 'Show password', hidePassword: 'Hide password', invalidDate: 'Invalid date',
@@ -181,7 +183,8 @@
   }
   function localizeServerError(err) {
     var msg = String((err && err.message) || '');
-    if (/not configured|api unavailable|non-json/i.test(msg)) return t('serverUnavailable');
+    if (/not configured/i.test(msg)) return t('serverNotConfigured');
+    if (/api unavailable|non-json/i.test(msg)) return t('serverUnavailable');
     if (/instagram|invalid image|некорректное изображение/i.test(msg)) return t('imgError');
     if (/not found|не найден/i.test(msg)) return t('notFound');
     if (/fill in|заполните/i.test(msg)) return t('fillRequired');
