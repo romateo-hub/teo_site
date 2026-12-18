@@ -10,3 +10,6 @@ dist/
 
 # Local dev server (not deployed)
 serve.js
+
+# Admin password hash + session secret (server-only, never deployed)
+.admin-auth.json

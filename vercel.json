@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/new",
+      "destination": "/admin/new/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

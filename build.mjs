@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, 'dist');
 
-const ROUTES = ['about', 'blog', 'components', 'flexfi', 'smart', 'ultima', 'ultima-business', 'jrny', 'branding'];
+const ROUTES = ['about', 'blog', 'components', 'flexfi', 'smart', 'ultima', 'ultima-business', 'jrny', 'branding', 'admin', 'admin/new'];
 
 /* ── clean ───────────────────────────────────────────────────────────────── */
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -60,6 +60,11 @@ copyDir('img');
 copyFile('vercel.json');
 for (const route of ROUTES) copyFile(path.join(route, 'index.html'));
 copyDir('assets');
+/* Admin API: Vercel functions (api/*.js) + their shared server-only core.
+   The password hash file (.admin-auth.json) is intentionally NOT copied —
+   on Vercel it comes from the ADMIN_PASSWORD_HASH env var. */
+copyDir('api');
+copyDir('server');
 
 /* ── report ──────────────────────────────────────────────────────────────── */
 const total = copied.reduce((s, f) => s + f.bytes, 0);
@@ -72,7 +77,7 @@ console.log(`dist/ built: ${copied.length} files, ${(total / 1024 / 1024).toFixe
 for (const [d, b] of Object.entries(byFolder)) console.log(`  ${d}: ${b} bytes`);
 
 /* sanity checks the build fails on */
-const mustHave = ['dist/index.html', 'dist/vercel.json', 'dist/img/favicon.ico', 'dist/img/OpenGraph.png', 'dist/assets/index-c7d26b88.js', 'dist/assets/index-Dur__Kta.css'];
+const mustHave = ['dist/index.html', 'dist/vercel.json', 'dist/img/favicon.ico', 'dist/img/OpenGraph.png', 'dist/assets/index-c7d26b88.js', 'dist/assets/index-Dur__Kta.css', 'dist/admin/index.html', 'dist/admin/new/index.html', 'dist/assets/admin.js', 'dist/assets/admin.css', 'dist/api/login.js', 'dist/api/posts.js', 'dist/server/admin-core.cjs'];
 let ok = true;
 for (const f of mustHave) {
   if (!fs.existsSync(path.join(ROOT, f))) { console.error(`  MISSING ${f}`); ok = false; }

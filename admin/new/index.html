@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>try{var _th=localStorage.getItem("portfolio-theme");if(_th==="light"||_th==="dark")document.documentElement.setAttribute("data-theme",_th)}catch(e){}</script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+    <title>Админ — Роман Чиникайло</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#020203" />
+    <meta name="color-scheme" content="light" />
+    <link rel="stylesheet" crossorigin href="/assets/index-Dur__Kta.css">
+    <link rel="stylesheet" href="/assets/admin.css?v=6">
+  </head>
+  <body>
+    <div id="root">
+      <main class="rd-home blog-page" id="top">
+        <header class="rd-header" data-menu-open="false">
+          <div class="rd-header__blur" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="rd-header__inner">
+            <div class="rd-header__left">
+              <a class="rd-logo" aria-label="Роман Чиникайло · Главная" href="/"><img alt="чиникайло" src="/assets/redesign/romateo-logo.svg"></a>
+              <button class="cv-modal__btn admin-logout" id="logout-btn" type="button" hidden data-i18n="logout">Выйти</button>
+              <nav id="rd-main-navigation" class="rd-nav" aria-label="Основная навигация">
+                <a href="/" data-i18n="navHome">Главная</a><a href="/#cases" data-i18n="navPortfolio">Портфолио</a><a href="/#experience" data-i18n="navExperience">Опыт</a><a href="/about" data-i18n="navAbout">Обо мне</a><a href="/blog" data-i18n="navBlog">Блог</a>
+              </nav>
+            </div>
+            <div class="rd-header__actions">
+              <div class="rd-language" data-selected="ru" aria-label="Язык"><a href="/admin" data-set-lang="ru" aria-current="true" aria-label="Русский" lang="ru">RU</a><a href="/admin" data-set-lang="en" aria-label="English" lang="en">EN</a></div>
+              <button class="rd-theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема" title="Светлая тема">
+                <svg class="rd-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4-1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 4.9l1.4-1.4"></path></svg>
+                <svg class="rd-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              </button>
+              <a class="rd-header__telegram rd-header__instagram" href="https://www.instagram.com/teo_startup/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.5 3h9a4.5 4.5 0 0 1 4.5 4.5v9A4.5 4.5 0 0 1 16.5 21h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3ZM12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4ZM17 5.85a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 1 0 0-2.3Z"></path></svg></a>
+              <a class="rd-header__telegram" href="https://t.me/romateo" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 4.4 18.2 20c-.25 1.1-.9 1.37-1.82.85l-5.04-3.72-2.43 2.34c-.27.27-.5.5-1.02.5l.36-5.13 9.34-8.44c.4-.36-.09-.56-.63-.2L5.41 13.47.46 11.92c-1.08-.34-1.1-1.08.23-1.6L20.05 2.9c.9-.33 1.68.2 1.45 1.5Z"></path></svg></a>
+              <button class="rd-header__menu" id="menu-btn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="rd-main-navigation"><span></span><span></span></button>
+            </div>
+          </div>
+        </header>
+
+        <section class="blog-content admin-content">
+          <!-- Posts list -->
+          <div id="admin-list-view" hidden>
+            <header class="rd-hero rd-section-hero">
+              <div class="rd-hero__copy">
+                <h1 data-i18n="posts">Посты</h1>
+              </div>
+            </header>
+            <div class="admin-list-head">
+              <a class="cv-modal__btn" href="/admin/new" data-i18n="add">Добавить</a>
+            </div>
+            <div class="blog-post admin-table" role="table" aria-label="Посты">
+              <div class="admin-table__row admin-table__row--head" role="row">
+                <span role="columnheader" data-i18n="title">Название</span>
+                <span role="columnheader" data-i18n="date">Дата</span>
+                <span role="columnheader" data-i18n="edit">Изменить</span>
+                <span role="columnheader" data-i18n="remove">Удалить</span>
+              </div>
+              <div id="posts-body">
+                <p class="blog-status" data-i18n="loading">Загрузка…</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- New / edit post -->
+          <div id="admin-editor-view" hidden>
+            <button class="cv-modal__btn admin-back admin-back--top" id="back-top" type="button"><span aria-hidden="true">←</span> <span data-i18n="back">Назад</span></button>
+            <header class="rd-hero rd-section-hero">
+              <div class="rd-hero__copy">
+                <h1 id="editor-title">Новый пост</h1>
+              </div>
+            </header>
+            <form id="post-form" novalidate>
+              <div class="admin-editor-grid">
+                <section class="blog-post admin-lang-col" aria-labelledby="col-ru-title">
+                  <h2 class="admin-lang-col__title" id="col-ru-title">RU</h2>
+                  <label class="admin-field">
+                    <span>Пост</span>
+                    <input class="admin-input" id="post-url-ru" type="url" inputmode="url" placeholder="https://www.instagram.com/p/…" autocomplete="off">
+                  </label>
+                  <label class="admin-field">
+                    <span>Дата</span>
+                    <input class="admin-input" id="post-date-ru" type="datetime-local">
+                  </label>
+                  <figure class="admin-photo-preview" data-photo-preview>
+                    <img class="admin-photo-preview__img" alt="" hidden>
+                    <span class="admin-photo-preview__empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg><span>Фото</span></span>
+                  </figure>
+                  <label class="admin-field">
+                    <span>Название</span>
+                    <input class="admin-input" id="title-ru" type="text" placeholder="Название" autocomplete="off">
+                  </label>
+                  <label class="admin-field">
+                    <span>Текст</span>
+                    <textarea class="admin-input admin-textarea" id="text-ru" placeholder="Текст поста…"></textarea>
+                  </label>
+                </section>
+                <section class="blog-post admin-lang-col" aria-labelledby="col-en-title">
+                  <h2 class="admin-lang-col__title" id="col-en-title">EN</h2>
+                  <label class="admin-field">
+                    <span>Post</span>
+                    <input class="admin-input" id="post-url-en" type="url" inputmode="url" placeholder="https://www.instagram.com/p/…" autocomplete="off">
+                  </label>
+                  <label class="admin-field">
+                    <span>Date</span>
+                    <input class="admin-input" id="post-date-en" type="datetime-local">
+                  </label>
+                  <figure class="admin-photo-preview" data-photo-preview>
+                    <img class="admin-photo-preview__img" alt="" hidden>
+                    <span class="admin-photo-preview__empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg><span>Photo</span></span>
+                  </figure>
+                  <label class="admin-field">
+                    <span>Title</span>
+                    <input class="admin-input" id="title-en" type="text" placeholder="Title" autocomplete="off">
+                  </label>
+                  <label class="admin-field">
+                    <span>Text</span>
+                    <textarea class="admin-input admin-textarea" id="text-en" placeholder="Post text…"></textarea>
+                  </label>
+                </section>
+              </div>
+              <p class="admin-editor-hint" id="editor-hint" hidden></p>
+              <div class="admin-editor-actions">
+                <button class="cv-modal__btn" id="back-bottom" type="button" data-i18n="back">Назад</button>
+                <button class="cv-modal__btn admin-btn--primary" type="submit" data-i18n="save">Сохранить</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Login modal (existing cv-modal styles) -->
+    <div class="cv-modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
+      <div class="cv-modal__panel admin-modal__panel">
+        <h2 class="cv-modal__title" id="login-title" data-i18n="admin">Админ</h2>
+        <form id="login-form">
+          <label class="admin-field">
+            <span data-i18n="password">Пароль</span>
+            <span class="admin-password-wrap">
+              <input class="admin-input" id="password-input" type="password" autocomplete="current-password">
+              <button class="admin-password-toggle" id="password-toggle" type="button" aria-pressed="false" aria-label="Показать пароль">
+                <svg class="admin-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <svg class="admin-eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+              </button>
+            </span>
+          </label>
+          <p class="admin-modal__error" id="login-error" hidden></p>
+          <div class="admin-modal__actions">
+            <button class="cv-modal__btn admin-btn--primary" type="submit" data-i18n="login">Войти</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete confirmation modal -->
+    <div class="cv-modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="cv-modal__panel admin-modal__panel">
+        <h2 class="cv-modal__title" id="confirm-title" data-i18n="areYouSure">Вы уверены?</h2>
+        <div class="admin-modal__actions admin-modal__actions--row">
+          <button class="cv-modal__btn" id="confirm-no" type="button" data-i18n="no">Нет</button>
+          <button class="cv-modal__btn admin-btn--primary" id="confirm-yes" type="button" data-i18n="yes">Да</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success / message modal -->
+    <div class="cv-modal" id="message-modal" role="dialog" aria-modal="true" aria-labelledby="message-title">
+      <div class="cv-modal__panel admin-modal__panel">
+        <h2 class="cv-modal__title" id="message-title">Пост успешно сохранён!</h2>
+        <div class="admin-modal__actions">
+          <button class="cv-modal__btn admin-btn--primary" id="message-ok" type="button" data-i18n="ok">Ок</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adding-post spinner overlay -->
+    <div class="admin-spinner-overlay" id="spinner-overlay" hidden role="status" aria-live="polite">
+      <div class="admin-spinner" aria-hidden="true"></div>
+      <p data-i18n="addingPost">Пост добавляется…</p>
+    </div>
+
+    <script src="/assets/admin.js?v=6" defer></script>
+  </body>
+</html>

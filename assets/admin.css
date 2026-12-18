@@ -1,0 +1,123 @@
+/* Admin panel (/admin) — built from the site's existing tokens:
+   blog-post cards (#151515, 24px radius), cv-modal panel/rows/pill buttons,
+   blog text metrics (16px / 1.65, muted #ffffff80 labels). */
+
+.admin-content{padding-top:8px}
+
+.admin-logout{padding:10px 16px;flex:none}
+.admin-logout[hidden]{display:none}
+
+.admin-btn--primary{background:#fff;color:#17181a}
+.admin-btn--primary:hover{background:#f1f1f0}
+html[data-theme="light"] .admin-btn--primary{background:#17181a;color:#fff}
+html[data-theme="light"] .admin-btn--primary:hover{background:#2a2a2a}
+
+/* ── posts table ──────────────────────────────────────────────────────────── */
+.admin-list-head{display:flex;justify-content:flex-end;margin:0 0 16px}
+.admin-table{padding:10px 20px 18px}
+.admin-table__row{
+  display:grid;grid-template-columns:minmax(0,1fr) 130px auto auto;gap:16px;align-items:center;
+  padding:16px 4px;border-top:1px solid rgba(255,255,255,.08);
+}
+.admin-table__row--head{border-top:0;color:#ffffff80;font-size:13px}
+.admin-table__cell{min-width:0;overflow-wrap:anywhere}
+.admin-table__cell--title{color:#fff;font-size:16px;line-height:1.65}
+.admin-table__cell--date{color:#ffffff80;font-size:13px}
+.admin-table .cv-modal__btn{padding:10px 16px;white-space:nowrap}
+.admin-table__empty{color:#ffffff80;padding:18px 4px;line-height:1.6}
+html[data-theme="light"] .admin-table__row{border-top-color:rgba(23,24,26,.08)}
+html[data-theme="light"] .admin-table__row--head,
+html[data-theme="light"] .admin-table__cell--date,
+html[data-theme="light"] .admin-table__empty{color:#6f6e68}
+html[data-theme="light"] .admin-table__cell--title{color:#17181a}
+@media (max-width:640px){
+  .admin-table__row{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"title title title" "date edit remove";row-gap:10px}
+  .admin-table__row--head{display:none}
+  .admin-cell--title{grid-area:title}
+  .admin-cell--date{grid-area:date}
+  .admin-cell--edit{grid-area:edit}
+  .admin-cell--remove{grid-area:remove}
+}
+
+/* ── editor ───────────────────────────────────────────────────────────────── */
+.admin-back--top{margin-bottom:8px}
+.admin-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+@media (max-width:900px){.admin-editor-grid{grid-template-columns:1fr}}
+.admin-lang-col__title{margin:0 0 20px;font-size:22px;font-weight:400}
+.admin-lang-col__title small{color:#ffffff80;font-size:13px;font-weight:400}
+html[data-theme="light"] .admin-lang-col__title small{color:#6f6e68}
+.admin-field{display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
+.admin-field>span{color:#ffffff80;font-size:14px}
+html[data-theme="light"] .admin-field>span{color:#6f6e68}
+.admin-input{
+  width:100%;padding:14px 16px;border-radius:16px;box-sizing:border-box;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.08);color:#fff;
+  font:inherit;font-size:16px;line-height:1.4;
+}
+.admin-input::placeholder{color:#ffffff80}
+.admin-input:focus{outline:2px solid #fff;outline-offset:2px}
+.admin-textarea{min-height:320px;max-height:52vh;overflow-y:auto;resize:vertical;line-height:1.65}
+
+/* Password visibility toggle (eye icon inside the input) */
+.admin-password-wrap{position:relative;display:block}
+.admin-password-wrap .admin-input{padding-right:52px}
+.admin-password-toggle{
+  position:absolute;top:50%;right:6px;transform:translateY(-50%);
+  width:40px;height:40px;display:grid;place-items:center;flex:none;
+  border:0;border-radius:50%;background:transparent;color:#ffffff80;cursor:pointer;
+  transition:color .25s,background .25s;
+}
+.admin-password-toggle:hover{color:#fff;background:rgba(255,255,255,.08)}
+.admin-password-toggle:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.admin-password-toggle svg{width:22px;height:22px;display:block}
+.admin-password-toggle .admin-eye-closed{display:none}
+.admin-password-toggle[aria-pressed="true"] .admin-eye-open{display:none}
+.admin-password-toggle[aria-pressed="true"] .admin-eye-closed{display:block}
+html[data-theme="light"] .admin-password-toggle{color:#6f6e68}
+html[data-theme="light"] .admin-password-toggle:hover{color:#17181a;background:rgba(23,24,26,.06)}
+html[data-theme="light"] .admin-password-toggle:focus-visible{outline-color:#17181a}
+html[data-theme="light"] .admin-input{background:#f1f1f0;color:#17181a;border-color:rgba(23,24,26,.08)}
+html[data-theme="light"] .admin-input::placeholder{color:#6f6e68}
+html[data-theme="light"] .admin-input:focus{outline-color:#17181a}
+/* Post photo preview (before the Title field, in each language column) */
+.admin-photo-preview{
+  position:relative;margin:0 0 18px;height:220px;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);
+  display:grid;place-items:center;
+}
+.admin-photo-preview__img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.admin-photo-preview__img[hidden]{display:none}
+.admin-photo-preview__empty{display:grid;justify-items:center;gap:8px;color:#ffffff80;font-size:14px}
+.admin-photo-preview__empty svg{width:28px;height:28px;display:block}
+.admin-photo-preview__empty[hidden]{display:none}
+html[data-theme="light"] .admin-photo-preview{border-color:rgba(23,24,26,.08);background:#f1f1f0}
+html[data-theme="light"] .admin-photo-preview__empty{color:#6f6e68}
+
+.admin-editor-hint{color:#ff9c9c;margin:16px 0 0;line-height:1.6}
+html[data-theme="light"] .admin-editor-hint{color:#b3261e}
+.admin-editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+
+/* ── modals (on top of .cv-modal / .cv-modal__panel / .cv-modal__btn) ─────── */
+.admin-modal__panel{width:min(480px,100%)}
+.admin-modal form{margin:0}
+.admin-modal__error{color:#ff9c9c;margin:4px 0 0;font-size:14px;line-height:1.5}
+html[data-theme="light"] .admin-modal__error{color:#b3261e}
+.admin-modal__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.admin-modal__actions--row{justify-content:flex-end}
+
+/* ── adding-post spinner overlay ──────────────────────────────────────────── */
+.admin-spinner-overlay{
+  position:fixed;inset:0;z-index:1100;display:grid;place-content:center;justify-items:center;gap:18px;
+  background:rgba(2,2,3,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.admin-spinner-overlay[hidden]{display:none}
+.admin-spinner-overlay p{margin:0;color:#fff;font-size:17px;font-weight:500}
+html[data-theme="light"] .admin-spinner-overlay{background:rgba(23,24,26,.38)}
+.admin-spinner{
+  width:56px;height:56px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.18);border-top-color:#fff;
+  animation:admin-spin .8s linear infinite;
+}
+html[data-theme="light"] .admin-spinner{border-color:rgba(23,24,26,.15);border-top-color:#17181a}
+@keyframes admin-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.admin-spinner{animation-duration:2.4s}}

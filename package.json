@@ -2,8 +2,9 @@
   "name": "teo-site",
   "private": true,
   "scripts": {
-    "dev": "node serve.js",
-    "start": "node serve.js",
-    "build": "node build.mjs"
+    "dev": "node scripts/dev-server.cjs",
+    "start": "node scripts/dev-server.cjs",
+    "build": "node build.mjs",
+    "admin:set-password": "node scripts/set-admin-password.mjs"
   }
 }

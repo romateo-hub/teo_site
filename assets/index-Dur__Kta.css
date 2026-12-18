@@ -234,3 +234,8 @@ html[data-theme="light"] .cv-modal__btn:focus-visible{outline-color:#17181a}
   .cv-modal__panel{transform:none}
   .cv-modal__row{opacity:1;transform:none;animation:none}
 }
+
+/* Blog post title: first paragraph, styled exactly like .blog-post__text
+   (16px / 1.65 inherited from the <p>) but in full white instead of muted. */
+.blog-post .blog-post__text .blog-post__title{color:#fff;display:block;margin-bottom:1.65em}
+html[data-theme="light"] .blog-post .blog-post__text .blog-post__title{color:#17181a}
