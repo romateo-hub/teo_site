@@ -23,60 +23,6 @@ const crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
 const FEED_PATH = process.env.BLOG_FEED_PATH || path.join(ROOT, 'assets', 'telegram-feed.json');
 const BLOG_DIR = path.join(ROOT, 'assets', 'blog');
-
-/* ── GitHub storage (production) ─────────────────────────────────────────────
-   On Vercel the function filesystem is read-only/ephemeral, so when
-   GITHUB_TOKEN is set the feed + blog images are read/written through the
-   GitHub Contents API instead of local files: each mutation lands as a
-   commit on the repo branch, and the Vercel Git integration redeploys.
-   Without the token (local dev via `npm run dev`) everything stays on disk. */
-const GH_REPO = process.env.GITHUB_REPO || 'romateo-hub/teo_site';
-const GH_BRANCH = process.env.GITHUB_BRANCH || 'main';
-const GH_TOKEN = process.env.GITHUB_TOKEN || '';
-const GH_FEED_PATH = 'assets/telegram-feed.json';
-function ghEnabled() { return Boolean(GH_TOKEN); }
-
-async function ghRequest(method, ghPath, body) {
-  const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${ghPath}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${GH_TOKEN}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'Content-Type': 'application/json',
-      'User-Agent': 'teo-site-admin',
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok && res.status !== 404) {
-    throw new Error(`GitHub API ${method} ${ghPath} -> ${res.status}: ${data.message || 'unknown error'}`);
-  }
-  return { status: res.status, data };
-}
-
-async function ghGetFile(ghPath) {
-  const { status, data } = await ghRequest('GET', `${ghPath}?ref=${encodeURIComponent(GH_BRANCH)}`);
-  if (status === 404 || !data || !data.sha) return null;
-  return { sha: data.sha, buf: Buffer.from(String(data.content || ''), 'base64') };
-}
-
-async function ghPutFile(ghPath, buf, message) {
-  const existing = await ghGetFile(ghPath);
-  const { data } = await ghRequest('PUT', ghPath, {
-    message,
-    content: buf.toString('base64'),
-    branch: GH_BRANCH,
-    ...(existing ? { sha: existing.sha } : {}),
-  });
-  return data;
-}
-
-async function ghDeleteFile(ghPath, message) {
-  const existing = await ghGetFile(ghPath);
-  if (!existing) return;
-  await ghRequest('DELETE', ghPath, { message, sha: existing.sha, branch: GH_BRANCH });
-}
 const AUTH_FILE = path.join(ROOT, '.admin-auth.json');
 const COOKIE_NAME = 'admin_session';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -236,27 +182,15 @@ function requireAuth(req, res) {
 }
 
 /* ── feed storage (same file the blog page already renders) ──────────────── */
-async function readFeed() {
-  if (ghEnabled()) {
-    const file = await ghGetFile(GH_FEED_PATH);
-    if (!file) throw new Error('Feed not found on GitHub');
-    const data = JSON.parse(file.buf.toString('utf8'));
-    if (!Array.isArray(data.posts)) data.posts = [];
-    return data;
-  }
+function readFeed() {
   const data = JSON.parse(fs.readFileSync(FEED_PATH, 'utf8'));
   if (!Array.isArray(data.posts)) data.posts = [];
   return data;
 }
-async function writeFeed(data) {
+function writeFeed(data) {
   data.updatedAt = new Date().toISOString();
-  const json = JSON.stringify(data, null, 2);
-  if (ghEnabled()) {
-    await ghPutFile(GH_FEED_PATH, Buffer.from(json, 'utf8'), 'blog: update telegram feed');
-    return;
-  }
   const tmp = `${FEED_PATH}.tmp`;
-  fs.writeFileSync(tmp, json);
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
   fs.renameSync(tmp, FEED_PATH);
 }
 
@@ -285,29 +219,20 @@ function safeBlogImagePath(webPath) {
   return path.join(BLOG_DIR, name);
 }
 
-async function deleteIfUnreferenced(posts, webPath) {
+function deleteIfUnreferenced(posts, webPath) {
   const file = safeBlogImagePath(webPath);
   if (!file) return;
   if (posts.some((p) => (p.images || []).includes(webPath) || p.poster === webPath)) return;
-  if (ghEnabled()) {
-    await ghDeleteFile(`assets/blog/${path.basename(webPath)}`, 'blog: remove unused image').catch(() => {});
-    return;
-  }
   try { fs.unlinkSync(file); } catch { /* already gone */ }
 }
 
-async function saveImage(imageBase64, shortcode) {
+function saveImage(imageBase64, shortcode) {
   const buf = Buffer.from(String(imageBase64 || ''), 'base64');
   if (!buf.length || buf.length > 10 * 1024 * 1024) throw new Error('Некорректное изображение / Invalid image');
+  fs.mkdirSync(BLOG_DIR, { recursive: true });
   const stamp = shortcode ? `${shortcode}-instagram` : `post-${Date.now()}`;
   let name = `${stamp}.jpg`;
   let i = 2;
-  if (ghEnabled()) {
-    while (await ghGetFile(`assets/blog/${name}`)) name = `${stamp}-${i++}.jpg`;
-    await ghPutFile(`assets/blog/${name}`, buf, `blog: add image ${name}`);
-    return `/assets/blog/${name}`;
-  }
-  fs.mkdirSync(BLOG_DIR, { recursive: true });
   while (fs.existsSync(path.join(BLOG_DIR, name))) name = `${stamp}-${i++}.jpg`;
   fs.writeFileSync(path.join(BLOG_DIR, name), buf);
   return `/assets/blog/${name}`;
@@ -427,24 +352,24 @@ async function handlePosts(req, res) {
   const id = url.searchParams.get('id');
 
   if (req.method === 'GET') {
-    return sendJson(res, 200, { posts: (await readFeed()).posts });
+    return sendJson(res, 200, { posts: readFeed().posts });
   }
 
   if (req.method === 'POST') {
     const body = await readJsonBody(req);
     if (!body) return sendJson(res, 400, { error: 'Некорректные данные / Invalid data' });
     try {
-      const feed = await readFeed();
+      const feed = readFeed();
       currentPostsCache = feed.posts;
       let imagePath = '';
-      if (body.imageBase64) imagePath = await saveImage(body.imageBase64, instagramShortcode(body.url));
+      if (body.imageBase64) imagePath = saveImage(body.imageBase64, instagramShortcode(body.url));
       const post = buildPost({ ...body, imagePath }, null);
       if (!post.images.length && !body.imageBase64 && !body.imagePath) {
         // A post without an image still renders (text-only), matching the blog logic.
       }
       feed.posts.unshift(post);
       sortPostsByDate(feed.posts);
-      await writeFeed(feed);
+      writeFeed(feed);
       return sendJson(res, 201, { post });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
@@ -453,15 +378,15 @@ async function handlePosts(req, res) {
 
   if (req.method === 'PUT' || req.method === 'DELETE') {
     if (!id) return sendJson(res, 400, { error: 'Missing id' });
-    const feed = await readFeed();
+    const feed = readFeed();
     const index = feed.posts.findIndex((p) => p.id === id);
     if (index < 0) return sendJson(res, 404, { error: 'Пост не найден / Post not found' });
 
     if (req.method === 'DELETE') {
       const [removed] = feed.posts.splice(index, 1);
-      await writeFeed(feed);
-      for (const img of removed.images || []) await deleteIfUnreferenced(feed.posts, img);
-      if (removed.poster) await deleteIfUnreferenced(feed.posts, removed.poster);
+      writeFeed(feed);
+      for (const img of removed.images || []) deleteIfUnreferenced(feed.posts, img);
+      if (removed.poster) deleteIfUnreferenced(feed.posts, removed.poster);
       return sendJson(res, 200, { ok: true });
     }
 
@@ -472,12 +397,12 @@ async function handlePosts(req, res) {
       const existing = feed.posts[index];
       const oldImages = [...(existing.images || [])];
       let imagePath = '';
-      if (body.imageBase64) imagePath = await saveImage(body.imageBase64, instagramShortcode(body.url));
+      if (body.imageBase64) imagePath = saveImage(body.imageBase64, instagramShortcode(body.url));
       const post = buildPost({ ...body, imagePath: imagePath || undefined }, existing);
       feed.posts[index] = post;
       sortPostsByDate(feed.posts);
-      await writeFeed(feed);
-      if (imagePath) for (const img of oldImages) await deleteIfUnreferenced(feed.posts, img);
+      writeFeed(feed);
+      if (imagePath) for (const img of oldImages) deleteIfUnreferenced(feed.posts, img);
       return sendJson(res, 200, { post });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });

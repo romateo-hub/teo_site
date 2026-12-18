@@ -13,6 +13,3 @@ serve.js
 
 # Admin password hash + session secret (server-only, never deployed)
 .admin-auth.json
-
-# GitHub token for prod admin storage (server-only env replacement, never deployed)
-.github-token
