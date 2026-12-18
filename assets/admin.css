@@ -98,7 +98,7 @@ html[data-theme="light"] .admin-editor-hint{color:#b3261e}
 .admin-editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 
 /* ── modals (on top of .cv-modal / .cv-modal__panel / .cv-modal__btn) ─────── */
-.admin-modal__panel{width:min(480px,100%)}
+.admin-modal__panel{width:min(480px,100%);position:relative}
 .admin-modal form{margin:0}
 .admin-modal__error{color:#ff9c9c;margin:4px 0 0;font-size:14px;line-height:1.5}
 html[data-theme="light"] .admin-modal__error{color:#b3261e}

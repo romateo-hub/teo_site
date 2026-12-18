@@ -13,7 +13,7 @@
       admin: 'Админ', password: 'Пароль', login: 'Войти', logout: 'Выйти',
       posts: 'Посты', add: 'Добавить', title: 'Название', date: 'Дата',
       edit: 'Изменить', remove: 'Удалить', newPost: 'Новый пост', editPost: 'Изменить пост',
-      back: 'Назад', save: 'Сохранить', areYouSure: 'Вы уверены?', yes: 'Да', no: 'Нет', ok: 'Ок',
+      back: 'Назад', save: 'Сохранить', areYouSure: 'Вы уверены?', yes: 'Да', no: 'Нет', ok: 'Ок', close: 'Закрыть',
       addingPost: 'Пост добавляется…', success: 'Пост успешно сохранён!',
       wrongPassword: 'Неверный пароль', loading: 'Загрузка…',
       noPosts: 'Постов пока нет. Нажмите «Добавить».', notFound: 'Пост не найден',
@@ -31,7 +31,7 @@
       admin: 'Admin', password: 'Password', login: 'Log in', logout: 'Log out',
       posts: 'Posts', add: 'Add', title: 'Title', date: 'Date',
       edit: 'Edit', remove: 'Delete', newPost: 'New post', editPost: 'Edit post',
-      back: 'Back', save: 'Save', areYouSure: 'Are you sure?', yes: 'Yes', no: 'No', ok: 'OK',
+      back: 'Back', save: 'Save', areYouSure: 'Are you sure?', yes: 'Yes', no: 'No', ok: 'OK', close: 'Close',
       addingPost: 'Adding post…', success: 'Post saved successfully!',
       wrongPassword: 'Incorrect password', loading: 'Loading…',
       noPosts: 'No posts yet. Click “Add”.', notFound: 'Post not found',
@@ -123,6 +123,9 @@
     if (themeBtn && themeBtn._sync) themeBtn._sync();
     syncMenuLabel();
     syncPwToggleLabel();
+    document.querySelectorAll('[data-modal-close]').forEach(function (btn) {
+      btn.setAttribute('aria-label', t('close'));
+    });
     if (!listView.hidden && postsCache) renderList(postsCache);
   }
   document.querySelectorAll('[data-set-lang]').forEach(function (a) {
@@ -148,6 +151,24 @@
   $('message-ok').addEventListener('click', function () {
     closeModal(messageModal);
     if (messageOkHandler) { var fn = messageOkHandler; messageOkHandler = null; fn(); }
+  });
+
+  /* Close (×) button and backdrop click for every modal. The message modal
+     closes as if "OK" (including its follow-up action, e.g. going back after
+     a save); the confirm modal closes as if "No". */
+  function dismissModal(modal) {
+    if (!modal) return;
+    if (modal === messageModal) { $('message-ok').click(); return; }
+    if (modal === confirmModal) pendingDeleteId = null;
+    closeModal(modal);
+  }
+  document.querySelectorAll('[data-modal-close]').forEach(function (btn) {
+    btn.addEventListener('click', function () { dismissModal(btn.closest('.cv-modal')); });
+  });
+  document.querySelectorAll('.cv-modal').forEach(function (modal) {
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) dismissModal(modal); // click on the backdrop itself, not the panel
+    });
   });
 
   function setSpinner(on) {
