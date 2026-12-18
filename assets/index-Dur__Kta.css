@@ -239,3 +239,9 @@ html[data-theme="light"] .cv-modal__btn:focus-visible{outline-color:#17181a}
    (16px / 1.65 inherited from the <p>) but in full white instead of muted. */
 .blog-post .blog-post__text .blog-post__title{color:#fff;display:block;margin-bottom:1.65em}
 html[data-theme="light"] .blog-post .blog-post__text .blog-post__title{color:#17181a}
+
+/* Blog post body (text after the title): muted like case descriptions
+   (.rd-impact__description) — #ffffff80 on dark, #6f6e68 on light.
+   The title span keeps its own full colour; links keep theirs. */
+.blog-post .blog-post__text{color:#ffffff80}
+html[data-theme="light"] .blog-post .blog-post__text{color:#6f6e68}
