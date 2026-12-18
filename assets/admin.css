@@ -100,6 +100,55 @@ html[data-theme="light"] .admin-editor-hint{color:#b3261e}
 /* ── modals (on top of .cv-modal / .cv-modal__panel / .cv-modal__btn) ─────── */
 .admin-modal__panel{width:min(480px,100%);position:relative}
 .admin-modal form{margin:0}
+
+/* Heading row: outline icon chip (feather-style, like the site's inline SVGs) + title */
+.admin-modal__title{display:flex;align-items:center;gap:14px}
+.admin-modal__heading-icon{
+  flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#fff;
+}
+.admin-modal__heading-icon svg{width:22px;height:22px;display:block}
+html[data-theme="light"] .admin-modal__heading-icon{border-color:rgba(23,24,26,.1);background:rgba(23,24,26,.05);color:#17181a}
+/* Message modal icon kind: check (ok) vs alert triangle/circle (default) */
+.admin-modal__heading-icon .admin-icon-alert{display:none}
+.admin-modal__panel[data-kind="alert"] .admin-icon-ok{display:none}
+.admin-modal__panel[data-kind="alert"] .admin-icon-alert{display:block}
+/* Pop the icon in every time the modal opens */
+.cv-modal.is-open .admin-modal__heading-icon{animation:adminIconPop .55s var(--ease,.25s cubic-bezier(.4,0,.2,1)) both}
+@keyframes adminIconPop{
+  0%{transform:scale(.4) rotate(-10deg);opacity:0}
+  60%{transform:scale(1.12) rotate(3deg);opacity:1}
+  100%{transform:scale(1) rotate(0);opacity:1}
+}
+
+/* Border beam on hover — same effect as the home impact cards (.rd-impact__beam):
+   a conic-gradient light beam travelling along the panel outline. */
+@property --admin-beam-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.admin-modal__panel::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--admin-beam-angle),
+    transparent 0%,transparent 55%,
+    rgba(255,255,255,.1) 58%,rgba(255,255,255,.45) 62%,rgba(255,255,255,.8) 66%,
+    rgba(255,255,255,.45) 70%,rgba(255,255,255,.1) 74%,transparent 78%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  opacity:0;transition:opacity .35s var(--ease,.25s cubic-bezier(.4,0,.2,1));
+  animation:adminBeamSpin 3.2s linear infinite paused;
+}
+.admin-modal__panel:hover::before{opacity:1;animation-play-state:running}
+html[data-theme="light"] .admin-modal__panel::before{
+  background:conic-gradient(from var(--admin-beam-angle),
+    transparent 0%,transparent 55%,
+    rgba(23,24,26,.08) 58%,rgba(23,24,26,.3) 62%,rgba(23,24,26,.55) 66%,
+    rgba(23,24,26,.3) 70%,rgba(23,24,26,.08) 74%,transparent 78%);
+}
+@keyframes adminBeamSpin{to{--admin-beam-angle:360deg}}
+@media (prefers-reduced-motion:reduce){
+  .admin-modal__panel::before{animation:none}
+  .cv-modal.is-open .admin-modal__heading-icon{animation:none}
+}
 .admin-modal__error{color:#ff9c9c;margin:4px 0 0;font-size:14px;line-height:1.5}
 html[data-theme="light"] .admin-modal__error{color:#b3261e}
 .admin-modal__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}

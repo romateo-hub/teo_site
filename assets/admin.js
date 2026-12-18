@@ -142,8 +142,9 @@
   }
   function openModal(modal) { modal.classList.add('is-open'); syncBodyLock(); }
   function closeModal(modal) { modal.classList.remove('is-open'); syncBodyLock(); }
-  function showMessage(title, onOk) {
+  function showMessage(title, onOk, kind) {
     $('message-title').textContent = title;
+    messageModal.querySelector('.admin-modal__panel').setAttribute('data-kind', kind === 'ok' ? 'ok' : 'alert');
     messageOkHandler = onOk || null;
     openModal(messageModal);
     $('message-ok').focus();
@@ -620,7 +621,7 @@
     }).then(function () {
       setSpinner(false);
       postsCache = null;
-      showMessage(t('success'), goBack);
+      showMessage(t('success'), goBack, 'ok');
     }).catch(function (err) {
       setSpinner(false);
       if (err.status === 401) { enterLogin(); return; }
