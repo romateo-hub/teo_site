@@ -245,3 +245,42 @@ html[data-theme="light"] .blog-post .blog-post__text .blog-post__title{color:#17
    The title span keeps its own full colour; links keep theirs. */
 .blog-post .blog-post__text{color:#ffffff80}
 html[data-theme="light"] .blog-post .blog-post__text{color:#6f6e68}
+
+/* Hero identity: beam ring around the avatar on hover over the name/avatar
+   block — same travelling conic beam as the .rd-impact__beam cards below,
+   plus a soft bloom. Ring sits on the wrapper span (img has no pseudos). */
+@property --hero-beam-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.rd-identity__avatar{position:relative;flex:none;display:grid;place-items:center;border-radius:50%}
+.rd-identity__avatar::before{
+  content:"";position:absolute;inset:-5px;border-radius:50%;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--hero-beam-angle),
+    transparent 0%,transparent 55%,
+    rgba(255,255,255,.12) 58%,rgba(255,255,255,.5) 63%,rgba(255,255,255,.9) 67%,
+    rgba(255,255,255,.5) 71%,rgba(255,255,255,.12) 75%,transparent 79%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  opacity:0;transition:opacity .35s var(--ease,.25s cubic-bezier(.4,0,.2,1));
+  animation:heroBeamSpin 3s linear infinite paused;
+}
+.rd-identity__avatar::after{
+  content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.16),transparent 68%);
+  opacity:0;transition:opacity .35s var(--ease,.25s cubic-bezier(.4,0,.2,1));
+}
+.rd-identity:hover .rd-identity__avatar::before,
+.rd-identity:focus-within .rd-identity__avatar::before{opacity:1;animation-play-state:running}
+.rd-identity:hover .rd-identity__avatar::after,
+.rd-identity:focus-within .rd-identity__avatar::after{opacity:1}
+html[data-theme="light"] .rd-identity__avatar::before{
+  background:conic-gradient(from var(--hero-beam-angle),
+    transparent 0%,transparent 55%,
+    rgba(23,24,26,.1) 58%,rgba(23,24,26,.35) 63%,rgba(23,24,26,.6) 67%,
+    rgba(23,24,26,.35) 71%,rgba(23,24,26,.1) 75%,transparent 79%);
+}
+html[data-theme="light"] .rd-identity__avatar::after{background:radial-gradient(circle,rgba(23,24,26,.1),transparent 68%)}
+@keyframes heroBeamSpin{to{--hero-beam-angle:360deg}}
+@media (prefers-reduced-motion:reduce){
+  .rd-identity__avatar::before{animation:none}
+}
