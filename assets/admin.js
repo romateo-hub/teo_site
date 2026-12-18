@@ -160,6 +160,9 @@
   function dismissModal(modal) {
     if (!modal) return;
     if (modal === messageModal) { $('message-ok').click(); return; }
+    /* Closing the login modal leaves an empty page behind (list/editor are
+       hidden until auth) — send the visitor back to the home page instead. */
+    if (modal === loginModal) { window.location.href = '/'; return; }
     if (modal === confirmModal) pendingDeleteId = null;
     closeModal(modal);
   }
