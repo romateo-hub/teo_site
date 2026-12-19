@@ -282,3 +282,53 @@ html[data-theme="light"] .rd-identity__avatar::before{
   .rd-identity__avatar::before{animation:none}
   .rd-identity img{transition:none}
 }
+
+/* Avatar dock: scroll-linked morph of the Hero avatar + name into the fixed
+   header (slot of 40px left of the logo). Progress comes from the
+   .rd-dock-p CSS var (0..1) written by the dock script in
+   assets/index-c7d26b88.js (tail): the Hero avatar fades out in place
+   while the header avatar fades in simultaneously — no flying element.
+   The slot width below is the one deliberate layout animation, so the
+   logo glides instead of jumping while the avatar appears (16px gap). */
+/* margin-right compensates the flex gap of .rd-header__left (28px, 0px
+   below 700px) so the avatar↔logo distance ends at exactly 16px and the
+   logo sits at its original spot while the slot is collapsed.
+   translateY(-4px) mirrors the logo img's own translateY(-4px) shift, so
+   the avatar's optical centre aligns with the logo's (both visually 4px
+   above the header's geometric centre). */
+.rd-dock-slot{position:relative;flex:none;height:40px;width:calc(40px * var(--rd-dock-p, 0));margin-right:calc(-28px + 16px * var(--rd-dock-p, 0));transform:translateY(-4px)}
+@media (width<=700px){.rd-dock-slot{margin-right:calc(16px * var(--rd-dock-p, 0))}}
+.rd-dock-slot img{position:absolute;right:0;top:0;width:40px;height:40px;object-fit:cover;border-radius:50%;pointer-events:none;opacity:var(--rd-dock-p, 0);transform:scale(calc(.75 + var(--rd-dock-p, 0) * .25));transform-origin:right center}
+/* The docked avatar links home like the logo; clickable/tabable only once
+   fully docked (.is-docked is toggled by the dock script at p=1). */
+.rd-dock-link{position:absolute;right:0;top:0;width:40px;height:40px;display:block;border-radius:50%;pointer-events:none}
+.rd-dock-slot.is-docked .rd-dock-link{pointer-events:auto}
+/* Crossfade: the Hero avatar fades out in place (its layout box is kept by
+   .rd-identity__avatar, so the Hero copy below it does not jump) while the
+   header avatar fades in — the two opacities always sum to ~1. */
+.rd-identity.rd-dock-on img{opacity:calc(1 - var(--rd-dock-p, 0))}
+/* Name under the Hero avatar fades/shrinks away in sync with the morph */
+.rd-identity .rd-dock-name{
+  display:block;
+  opacity:calc(1 - min(1, var(--rd-dock-p, 0) * 1.8));
+  transform:translateY(calc(min(1, var(--rd-dock-p, 0) * 1.8) * -8px)) scale(calc(1 - min(1, var(--rd-dock-p, 0) * 1.8) * .05));
+}
+@media (prefers-reduced-motion:reduce){
+  .rd-dock-slot{width:0!important}
+  @media (width>700px){.rd-dock-slot{margin-right:-28px!important}}
+  @media (width<=700px){.rd-dock-slot{margin-right:0!important}}
+  .rd-dock-slot img{display:none}
+  .rd-dock-link{pointer-events:none!important}
+  .rd-identity.rd-dock-on img{opacity:1}
+  .rd-identity .rd-dock-name{opacity:1;transform:none}
+}
+
+/* Scroll progress bar (case pages only): fixed 3px gradient line across the
+   very top of the viewport, above the sticky header (z-index 100). The bar
+   is the full-width gradient; progress reveals it from the left via
+   clip-path inset(0 X% 0 0) written by the script in
+   assets/index-c7d26b88.js (tail) — no width/scaleX animation. Transparent
+   track, no shadow, clicks pass through. */
+.rd-scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:101;pointer-events:none}
+.rd-scroll-progress[hidden]{display:none}
+.rd-scroll-progress__bar{width:100%;height:100%;background:linear-gradient(90deg,#6354D2 0%,#4BA8EC 33%,#65D2BD 66%,#7BD491 100%);clip-path:inset(0 100% 0 0);will-change:clip-path}

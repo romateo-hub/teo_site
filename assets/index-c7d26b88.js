@@ -2785,3 +2785,361 @@ function Lj(){return(0,R.jsxs)(En,{children:[(0,R.jsx)(Ij,{}),(0,R.jsx)(Rj,{}),(
     window.addEventListener('portfolio-language-change', syncTitle);
   }
 })();
+
+/* ─── Avatar dock: crossfade Hero → fixed header ───────────────────────────
+   Behaviour: the Hero avatar smoothly fades out in place while the header
+   avatar (40px slot, 16px gap, left of the logo) fades in at the same time,
+   scrubbed 1:1 to scroll (no flying/spring lag — that read as jumpy). The
+   fade starts as the sticky header's bottom edge touches the Hero avatar
+   and completes as the avatar passes under the header; the slot expands
+   0→40px (+16px gap) driven by --rd-dock-p, so the logo glides instead of
+   jumping. Per frame only opacity/transform/CSS-var writes happen. React
+   re-renders #root from scratch, so a MutationObserver re-installs the
+   slot after every remount (incl. SPA navigation). */
+(function () {
+  'use strict';
+  if (window.__rdAvatarDock) return;
+  window.__rdAvatarDock = true;
+
+  var APPROACH = 32; // px of scroll before the touch moment where the fade begins
+  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var refs = { identity: null, heroImg: null, heroBox: null, nameEl: null, slot: null, slotImg: null, slotLink: null, header: null };
+  var geom = null; // {heroTop (document coords), heroSize, headBottom (viewport coords)}
+  var targetP = 0;
+  var rafId = 0, lastVarP = -1, needsMeasure = true, ensuring = false, ensureQueued = false;
+
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function scrollY() { return window.scrollY || document.documentElement.scrollTop || 0; }
+
+  function measure() {
+    if (!refs.heroBox || !refs.header) return false;
+    var hb = refs.heroBox.getBoundingClientRect();
+    var hr = refs.header.getBoundingClientRect();
+    if (!hb.width || !hr.height) return false;
+    geom = { heroTop: hb.top + scrollY(), heroSize: hb.width, headBottom: hr.bottom };
+    needsMeasure = false;
+    updateTarget();
+    return true;
+  }
+
+  function updateTarget() {
+    if (!geom) return;
+    var travel = geom.heroSize + APPROACH;
+    var startScroll = geom.heroTop - geom.headBottom - APPROACH;
+    targetP = clamp01((scrollY() - startScroll) / travel);
+  }
+
+  function render() {
+    if (reducedMQ.matches) return;
+    var vp = Math.round(targetP * 1000) / 1000;
+    if (vp === lastVarP) return;
+    lastVarP = vp;
+    if (refs.identity) refs.identity.style.setProperty('--rd-dock-p', vp);
+    if (refs.slot && refs.slot.parentElement) refs.slot.parentElement.style.setProperty('--rd-dock-p', vp);
+    var docked = vp >= 0.999;
+    if (refs.slot) refs.slot.classList.toggle('is-docked', docked);
+    if (refs.slotLink) refs.slotLink.tabIndex = docked ? 0 : -1;
+  }
+
+  function tick() {
+    rafId = 0;
+    if (!refs.identity || reducedMQ.matches) return;
+    if (needsMeasure) measure();
+    updateTarget();
+    render();
+  }
+
+  function request() {
+    if (!rafId && !reducedMQ.matches) rafId = window.requestAnimationFrame(tick);
+  }
+
+  function teardown() {
+    var straySlot = document.querySelector('.rd-dock-slot');
+    if (straySlot && straySlot.parentElement) straySlot.parentElement.removeChild(straySlot);
+    var strayFly = document.querySelector('.rd-dock-flywrap');
+    if (strayFly && strayFly.parentElement) strayFly.parentElement.removeChild(strayFly);
+    var named = document.querySelector('.rd-dock-name');
+    if (named) named.classList.remove('rd-dock-name');
+    refs = { identity: null, heroImg: null, heroBox: null, nameEl: null, slot: null, slotImg: null, slotLink: null, header: null };
+    geom = null; targetP = 0; lastVarP = -1; needsMeasure = true;
+  }
+
+  function ensure() {
+    if (ensuring) { ensureQueued = true; return; }
+    ensuring = true;
+    try {
+      var identity = document.querySelector('.rd-hero .rd-identity');
+      var headerLeft = document.querySelector('.rd-header__left');
+      var logo = headerLeft ? headerLeft.querySelector('.rd-logo') : null;
+      var header = document.querySelector('.rd-header');
+      if (!identity || !headerLeft || !logo || !header) { teardown(); return; }
+
+      var heroImg = identity.querySelector('img');
+      var heroBox = identity.querySelector('.rd-identity__avatar') || heroImg;
+      if (!heroImg || !heroBox) { teardown(); return; }
+
+      var slot = headerLeft.querySelector('.rd-dock-slot');
+      if (!slot) {
+        slot = document.createElement('span');
+        slot.className = 'rd-dock-slot';
+        slot.setAttribute('aria-hidden', 'true');
+        var slotImg = document.createElement('img');
+        slotImg.alt = '';
+        slotImg.draggable = false;
+        var slotLink = document.createElement('a');
+        slotLink.className = 'rd-dock-link';
+        slotLink.href = '/';
+        slotLink.setAttribute('aria-label', 'Роман Чиникайло · Главная');
+        slotLink.setAttribute('data-discover', 'true');
+        slotLink.tabIndex = -1;
+        slotLink.appendChild(slotImg);
+        slot.appendChild(slotLink);
+        headerLeft.insertBefore(slot, logo);
+      }
+
+      var nameEl = null;
+      var spans = identity.querySelectorAll(':scope > span');
+      for (var i = 0; i < spans.length; i++) {
+        if (!spans[i].classList.contains('rd-identity__avatar')) { nameEl = spans[i]; break; }
+      }
+
+      refs.identity = identity; refs.heroImg = heroImg; refs.heroBox = heroBox;
+      refs.nameEl = nameEl; refs.slot = slot; refs.header = header;
+      refs.slotLink = slot.querySelector('.rd-dock-link');
+      refs.slotImg = slot.querySelector('img');
+      if (refs.slotImg && heroImg.src && refs.slotImg.src !== heroImg.src) refs.slotImg.src = heroImg.src;
+
+      if (heroImg.dataset.rdDockWatch !== '1') {
+        heroImg.dataset.rdDockWatch = '1';
+        heroImg.addEventListener('load', function () { needsMeasure = true; measure(); request(); });
+      }
+
+      if (!identity.classList.contains('rd-dock-on')) {
+        // First install for this DOM: measure and paint the correct progress
+        // BEFORE fading anything in, so a page reloaded mid-scroll starts
+        // in the right crossfade state with no flash.
+        if (measure()) { lastVarP = -1; render(); }
+        identity.classList.add('rd-dock-on');
+        if (nameEl) nameEl.classList.add('rd-dock-name');
+      } else if (needsMeasure) {
+        measure(); render();
+      }
+      request();
+    } finally {
+      ensuring = false;
+      if (ensureQueued) { ensureQueued = false; window.requestAnimationFrame(ensure); }
+    }
+  }
+
+  window.addEventListener('scroll', function () { updateTarget(); request(); }, { passive: true });
+
+  var resizeTimer = 0;
+  function onResize() {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () { needsMeasure = true; measure(); render(); request(); }, 100);
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  window.addEventListener('load', function () {
+    needsMeasure = true;
+    if (measure()) { lastVarP = -1; render(); }
+    request();
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { needsMeasure = true; measure(); render(); request(); });
+  }
+
+  if (typeof reducedMQ.addEventListener === 'function') {
+    reducedMQ.addEventListener('change', function () { needsMeasure = true; ensure(); request(); });
+  }
+
+  function boot() {
+    ensure();
+    if (document.body && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!ensuring) window.requestAnimationFrame(ensure);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
+  if (document.body) boot();
+  else document.addEventListener('DOMContentLoaded', boot, { once: true });
+})();
+
+/* ─── Header smooth anchors: Портфолио / Опыт ───────────────────────────────
+   The site's existing smooth-scroll effect is the native one
+   (html{scroll-behavior:smooth}; the back-to-top button uses
+   scrollTo({behavior:'smooth'}), falling back to 'auto' under
+   prefers-reduced-motion). Header nav clicks never got it because React
+   Router's ScrollRestoration force-scrolls hash navigations with
+   behavior:'auto'. For same-page header links to #cases/#experience we
+   therefore smooth-scroll ourselves — scrollIntoView honours the existing
+   scroll-margin-top:96px on those sections — mirror the hash in history,
+   and close the mobile menu through its own burger button so the React
+   menu state stays consistent with the DOM. Cross-page clicks are left to
+   the router. */
+(function () {
+  'use strict';
+  if (window.__rdSmoothAnchors) return;
+  window.__rdSmoothAnchors = true;
+
+  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var TARGETS = { cases: true, experience: true };
+
+  document.addEventListener('click', function (e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (reducedMQ.matches) return; // router's instant jump is the reduced-motion behaviour
+    if (window.location.pathname !== '/') return; // cross-page: let the router navigate home
+
+    var link = e.target && e.target.closest ? e.target.closest('.rd-header .rd-nav a[href*="#"]') : null;
+    if (!link) return;
+    var hashMatch = /#(.+)$/.exec(link.getAttribute('href') || '');
+    if (!hashMatch || !TARGETS[hashMatch[1]]) return;
+    var target = document.getElementById(hashMatch[1]);
+    if (!target) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    var header = link.closest('.rd-header');
+    var menuOpen = !!header && header.getAttribute('data-menu-open') === 'true';
+    if (menuOpen) {
+      var burger = header.querySelector('.rd-header__menu');
+      if (burger) burger.click();
+    }
+
+    if (header) {
+      var navLinks = header.querySelectorAll('.rd-nav a');
+      for (var i = 0; i < navLinks.length; i++) navLinks[i].removeAttribute('aria-current');
+    }
+    link.setAttribute('aria-current', 'true');
+
+    try { window.history.pushState(null, '', link.getAttribute('href')); } catch (err) { /* noop */ }
+
+    var startScroll = function () { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    if (menuOpen) window.setTimeout(startScroll, 80);
+    else startScroll();
+  }, true);
+})();
+
+/* ─── Scroll progress bar (case pages) ──────────────────────────────────────
+   Vanilla equivalent of framer-motion useScroll + useSpring + useTransform/
+   useMotionTemplate: progress = scrollY / (scrollHeight - innerHeight),
+   spring-smoothed in rAF (instant under prefers-reduced-motion), written
+   only as clip-path: inset(0 X% 0 0) on a full-width gradient bar — so at
+   50% scroll the left half of the gradient is visible, never stretched.
+   At scrollY=0 — and on pages shorter than the viewport — the clip hides
+   the bar completely. Shown only on case pages (.umo-case-page / case
+   routes); the element lives in <body>, outside the React root, and a
+   MutationObserver re-syncs visibility across SPA navigations. */
+(function () {
+  'use strict';
+  if (window.__rdScrollProgress) return;
+  window.__rdScrollProgress = true;
+
+  var CASE_PATHS = { '/flexfi': true, '/ultima': true, '/smart': true, '/ultima-business': true, '/jrny': true, '/branding': true };
+  var SPRING_MS = 90; // soft smoothing, without noticeable lag
+  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var wrap = document.createElement('div');
+  wrap.className = 'rd-scroll-progress';
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.hidden = true;
+  var bar = document.createElement('div');
+  bar.className = 'rd-scroll-progress__bar';
+  wrap.appendChild(bar);
+
+  var currentP = 0, targetP = 0, maxScroll = 0;
+  var rafId = 0, lastTs = 0, scrolling = false, lastClip = '';
+
+  function isCasePage() {
+    var path = window.location.pathname.replace(/\/+$/, '') || '/';
+    return !!CASE_PATHS[path] || !!document.querySelector('.umo-case-page');
+  }
+
+  function measure() {
+    var doc = document.documentElement;
+    maxScroll = Math.max(0, (doc.scrollHeight || 0) - window.innerHeight);
+  }
+
+  function updateTarget() {
+    if (maxScroll <= 0) { targetP = 0; return; }
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    targetP = Math.min(1, Math.max(0, y / maxScroll));
+  }
+
+  function render() {
+    var clip = 'inset(0 ' + ((1 - currentP) * 100).toFixed(3) + '% 0 0)';
+    if (clip !== lastClip) { bar.style.clipPath = clip; lastClip = clip; }
+  }
+
+  function tick(ts) {
+    rafId = 0;
+    if (wrap.hidden) { lastTs = ts; return; }
+    var dt = Math.min(100, lastTs ? ts - lastTs : 16); lastTs = ts;
+    var wasScrolling = scrolling; scrolling = false;
+    updateTarget();
+    if (reducedMQ.matches) {
+      currentP = targetP;
+    } else {
+      var diff = targetP - currentP;
+      currentP = Math.abs(diff) < 0.0004 ? targetP : currentP + diff * (1 - Math.exp(-dt / SPRING_MS));
+    }
+    render();
+    if (Math.abs(targetP - currentP) > 0.0004 || wasScrolling) request();
+  }
+
+  function request() {
+    if (!rafId) rafId = window.requestAnimationFrame(tick);
+  }
+
+  function syncVisibility() {
+    var wasHidden = wrap.hidden;
+    var show = isCasePage();
+    wrap.hidden = !show;
+    if (!show) return;
+    measure();
+    updateTarget();
+    if (wasHidden || reducedMQ.matches) currentP = targetP; // no stale-value animation on route entry
+    render();
+    request();
+  }
+
+  function onScroll() {
+    scrolling = true;
+    if ((window.scrollY || 0) > maxScroll) measure(); // content grew (e.g. late images)
+    updateTarget();
+    request();
+  }
+
+  function onResize() { measure(); updateTarget(); render(); request(); }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  window.addEventListener('popstate', syncVisibility);
+  window.addEventListener('load', syncVisibility);
+
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(onResize).observe(document.documentElement); } catch (err) { /* noop */ }
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { measure(); updateTarget(); render(); request(); });
+  }
+  if (typeof reducedMQ.addEventListener === 'function') {
+    reducedMQ.addEventListener('change', syncVisibility);
+  }
+
+  function boot() {
+    if (!wrap.parentElement) document.body.appendChild(wrap);
+    syncVisibility();
+    if (window.MutationObserver) {
+      new MutationObserver(function () { requestAnimationFrame(syncVisibility); })
+        .observe(document.body, { childList: true, subtree: true });
+    }
+  }
+  if (document.body) boot();
+  else document.addEventListener('DOMContentLoaded', boot, { once: true });
+})();
