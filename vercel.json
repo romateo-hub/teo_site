@@ -9,11 +9,28 @@
       "destination": "/admin/new/index.html"
     },
     {
+      "source": "/blog/page/:page",
+      "destination": "/blog/page/:page/index.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/blog/:slug/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/blog/page/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [

@@ -1,0 +1,52 @@
+/* Blog list / pagination / single post (/blog, /blog/page/<n>, /blog/<slug>).
+   Built on the bundle's .blog-post card styles; this file only adds what the
+   SPA card never needed: pagination, a standalone post page and the
+   permalink icon next to the original-post link. RU is the crawlable
+   default; EN blocks are revealed by html[lang="en"] (set pre-paint). */
+
+html:not([lang="en"]) [data-blog-lang="en"]{display:none}
+html[lang="en"] [data-blog-lang="ru"]{display:none}
+/* EN blocks are generated with the `hidden` attribute (RU is the crawlable
+   default) — without this override the UA [hidden] style keeps them
+   display:none even in EN mode, leaving only images visible. */
+html[lang="en"] [data-blog-lang="en"][hidden]{display:inline}
+
+/* Post title — same metrics as the SPA card's span.blog-post__title
+   (16px / 1.65 from .blog-post__text, block, 1.65em below), also on the
+   single-post page. The link inside intentionally has NO link styling. */
+.blog-post .blog-post__title{
+  color:#fff;font-size:16px;font-weight:400;line-height:1.65;
+  display:block;margin:24px 0 1.65em;
+}
+html[data-theme="light"] .blog-post .blog-post__title{color:#17181a}
+.blog-post .blog-post__title-link,
+.blog-post .blog-post__title-link:hover,
+.blog-post .blog-post__title-link:focus-visible{
+  color:inherit;text-decoration:none;
+}
+.blog-post .blog-post__text{margin-top:0}
+.blog-post__more-row{margin:0}
+
+/* Head actions: article (permalink) icon + original-post link, same style */
+.blog-post__head-actions{display:flex;align-items:center;gap:14px;flex:none}
+.blog-post__permalink svg{width:19px;height:19px;display:block}
+
+/* Pagination (/blog/page/<n>/ is noindex; links stay followable) */
+.blog-pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:32px}
+.blog-pagination .blog-pagination__current{background:#fff;color:#17181a}
+html[data-theme="light"] .blog-pagination .blog-pagination__current{background:#17181a;color:#fff}
+.blog-pagination__disabled{opacity:.45;pointer-events:none}
+
+/* Single post page — mirrors the blog list page: the post heading sits
+   above the card in the same rd-hero style as the "Блог" heading there,
+   the card below carries author head + full body (no duplicated title). */
+.blog-post-page .rd-section-hero{padding:40px 0 48px}
+@media (width<=700px){.blog-post-page .rd-section-hero{padding:24px 0 32px}}
+.blog-post-page .blog-post__text{margin-top:24px}
+.blog-post-back{margin:0 0 16px}
+.blog-post-back .cv-modal__btn{gap:8px}
+.blog-post-nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+
+.blog-footer{width:min(var(--rd-content-width), calc(100% - var(--rd-gutter) * 2));margin:0 auto 64px}
+.blog-footer__links{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #ffffff26;padding-top:24px}
+html[data-theme="light"] .blog-footer__links{border-top-color:#17181a1f}

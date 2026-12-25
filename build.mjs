@@ -18,6 +18,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const blogPages = createRequire(import.meta.url)('./server/blog-pages.cjs');
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, 'dist');
@@ -65,6 +68,28 @@ copyDir('assets');
    on Vercel it comes from the ADMIN_PASSWORD_HASH env var. */
 copyDir('api');
 copyDir('server');
+
+/* ── blog: pre-render list pagination + one indexable page per post ─────────
+   Generated from the shipped feed; overwrites the copied blog/index.html
+   shell. /blog/page/<n>/ pages carry noindex,follow (see server/blog-pages.cjs). */
+{
+  const feed = JSON.parse(fs.readFileSync(path.join(DIST, 'assets', 'telegram-feed.json'), 'utf8'));
+  const posts = blogPages.getPosts(feed);
+  const writeDist = (rel, content) => {
+    const to = path.join(DIST, rel);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, content);
+    copied.push({ file: rel, bytes: fs.statSync(to).size });
+  };
+  const pages = blogPages.totalPages(posts);
+  for (let n = 1; n <= pages; n++) {
+    writeDist(n === 1 ? 'blog/index.html' : `blog/page/${n}/index.html`, blogPages.renderBlogListPage(posts, n));
+  }
+  for (const post of posts) writeDist(`blog/${post.slug}/index.html`, blogPages.renderPostPage(post, posts));
+  writeDist('sitemap.xml', blogPages.renderSitemap(posts));
+  writeDist('robots.txt', blogPages.renderRobots());
+  console.log(`  blog: ${posts.length} posts, ${pages} list page(s)`);
+}
 
 /* ── report ──────────────────────────────────────────────────────────────── */
 const total = copied.reduce((s, f) => s + f.bytes, 0);

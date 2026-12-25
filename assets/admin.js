@@ -518,8 +518,10 @@
       var ru = post.title ? { title: post.title, body: post.text || '' } : splitTitle(post.text || '');
       var en = post.titleEn ? { title: post.titleEn, body: post.textEn || '' } : splitTitle(post.textEn || '');
       $('title-ru').value = ru.title;
+      $('seo-ru').value = post.seoDescriptionRu || '';
       $('text-ru').value = ru.body;
       $('title-en').value = en.title;
+      $('seo-en').value = post.seoDescriptionEn || '';
       $('text-en').value = en.body;
     }).catch(function (err) {
       if (err.status === 401) { enterLogin(); return; }
@@ -584,8 +586,10 @@
       url: url,
       datetime: parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : '',
       titleRu: $('title-ru').value.trim(),
+      seoDescriptionRu: $('seo-ru').value.trim(),
       textRu: $('text-ru').value.trim(),
       titleEn: $('title-en').value.trim(),
+      seoDescriptionEn: $('seo-en').value.trim(),
       textEn: $('text-en').value.trim(),
     };
     if (!payload.titleRu || !payload.textRu) {

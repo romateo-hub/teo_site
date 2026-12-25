@@ -3143,3 +3143,23 @@ function Lj(){return(0,R.jsxs)(En,{children:[(0,R.jsx)(Ij,{}),(0,R.jsx)(Rj,{}),(
   if (document.body) boot();
   else document.addEventListener('DOMContentLoaded', boot, { once: true });
 })();
+
+/* Blog pagination + single-post pages are pre-rendered static documents
+   (/blog/, /blog/page/<n>/, /blog/<slug>/ — see server/blog-pages.cjs), not
+   SPA routes. Intercept clicks on blog links (capture phase, before the
+   React router handles them) and do a full navigation so the pre-rendered
+   page is served. Other SPA routes are untouched. */
+(() => {
+  if (window.__blogStaticNav) return;
+  window.__blogStaticNav = true;
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const link = event.target && event.target.closest ? event.target.closest('a[href^="/blog"]') : null;
+    if (!link || link.target === '_blank') return;
+    const href = link.getAttribute('href') || '';
+    if (!/^\/blog(\/|$|\?|#)/.test(href)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    window.location.href = href;
+  }, true);
+})();

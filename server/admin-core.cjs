@@ -19,6 +19,16 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { slugForNewPost, getPosts: getBlogPosts, writeSourceBlogPages } = require('./blog-pages.cjs');
+
+/* Regenerate the committed blog shells (blog/index.html, /blog/page/<n>/,
+   /blog/<slug>/) after every mutation, so a deploy straight from the repo
+   root serves the new pagination/posts without waiting for `npm run build`.
+   On Vercel the filesystem is ephemeral/read-only — failures are ignored
+   there; the build-time generation in dist/ remains the source of truth. */
+function regenerateBlogSourcePages(feed) {
+  try { writeSourceBlogPages(ROOT, getBlogPosts(feed)); } catch { /* read-only fs (Vercel) */ }
+}
 
 const ROOT = path.join(__dirname, '..');
 const FEED_PATH = process.env.BLOG_FEED_PATH || path.join(ROOT, 'assets', 'telegram-feed.json');
@@ -253,11 +263,23 @@ function buildPost(body, existing) {
   if (!textRu && !titleRu) throw new Error('Заполните название и текст (RU) / Fill in the title and text (RU)');
   if (url && !instagramShortcode(url)) throw new Error('Ссылка должна вести на пост Instagram / Link must be an Instagram post');
   const images = body.imagePath ? [body.imagePath] : (existing ? [...(existing.images || [])] : []);
+  // SEO meta descriptions (admin fields under Title) + a stable /blog/<slug>/
+  // kept from creation on, so later title edits never break a published URL.
+  const seoDescriptionRu = String(body.seoDescriptionRu ?? existing?.seoDescriptionRu ?? '').trim().slice(0, 600);
+  const seoDescriptionEn = String(body.seoDescriptionEn ?? existing?.seoDescriptionEn ?? '').trim().slice(0, 600);
+  const id = existing ? existing.id : nextId(currentPostsCache);
+  const slug = slugForNewPost(
+    { ...existing, id, title: titleRu, titleEn },
+    currentPostsCache,
+  );
   return {
     ...(existing || {}),
-    id: existing ? existing.id : nextId(currentPostsCache),
+    id,
+    slug,
     title: titleRu,
     titleEn,
+    seoDescriptionRu,
+    seoDescriptionEn,
     text: textRu,
     textEn,
     images,
@@ -370,6 +392,7 @@ async function handlePosts(req, res) {
       feed.posts.unshift(post);
       sortPostsByDate(feed.posts);
       writeFeed(feed);
+      regenerateBlogSourcePages(feed);
       return sendJson(res, 201, { post });
     } catch (e) {
       return sendJson(res, 400, { error: e.message });
@@ -385,6 +408,7 @@ async function handlePosts(req, res) {
     if (req.method === 'DELETE') {
       const [removed] = feed.posts.splice(index, 1);
       writeFeed(feed);
+      regenerateBlogSourcePages(feed);
       for (const img of removed.images || []) deleteIfUnreferenced(feed.posts, img);
       if (removed.poster) deleteIfUnreferenced(feed.posts, removed.poster);
       return sendJson(res, 200, { ok: true });
@@ -402,6 +426,7 @@ async function handlePosts(req, res) {
       feed.posts[index] = post;
       sortPostsByDate(feed.posts);
       writeFeed(feed);
+      regenerateBlogSourcePages(feed);
       if (imagePath) for (const img of oldImages) deleteIfUnreferenced(feed.posts, img);
       return sendJson(res, 200, { post });
     } catch (e) {

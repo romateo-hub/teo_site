@@ -27,6 +27,49 @@ const MIME = {
 };
 
 const adminCore = require('../server/admin-core.cjs');
+const blogPages = require('../server/blog-pages.cjs');
+
+function readBlogPosts() {
+  try { return blogPages.getPosts(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'telegram-feed.json'), 'utf8'))); }
+  catch { return []; }
+}
+/* Pre-rendered blog routes, generated from the feed on every request so a
+   post saved in /admin shows up immediately (same output as `npm run build`). */
+function serveBlogRoute(urlPath, res) {
+  const posts = readBlogPosts();
+  const send = (status, html, extra = {}) => {
+    res.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...extra });
+    res.end(html);
+  };
+  let m = /^\/blog\/?$/.exec(urlPath) || /^\/blog\/page\/1\/?$/.exec(urlPath);
+  if (m) { send(200, blogPages.renderBlogListPage(posts, 1)); return true; }
+  m = /^\/blog\/page\/(\d+)\/?$/.exec(urlPath);
+  if (m) {
+    const n = Number(m[1]);
+    if (n < 2 || n > blogPages.totalPages(posts)) { send(404, '<!doctype html><title>404 — Блог</title><p>Страница блога не найдена. <a href="/blog/">Вернуться в блог</a></p>'); return true; }
+    send(200, blogPages.renderBlogListPage(posts, n), { 'X-Robots-Tag': 'noindex, follow' });
+    return true;
+  }
+  m = /^\/blog\/([a-z0-9][a-z0-9-]*)\/?$/.exec(urlPath);
+  if (m && m[1] !== 'page') {
+    const post = posts.find((p) => p.slug === m[1]);
+    if (!post) { send(404, '<!doctype html><title>404 — Пост не найден</title><p>Пост не найден. <a href="/blog/">Вернуться в блог</a></p>'); return true; }
+    if (!urlPath.endsWith('/')) { res.writeHead(301, { Location: `/blog/${post.slug}/` }); res.end(); return true; }
+    send(200, blogPages.renderPostPage(post, posts));
+    return true;
+  }
+  if (urlPath === '/sitemap.xml') {
+    res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(blogPages.renderSitemap(posts));
+    return true;
+  }
+  if (urlPath === '/robots.txt') {
+    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(blogPages.renderRobots());
+    return true;
+  }
+  return false;
+}
 const API_ROUTES = {
   '/api/login': adminCore.handleLogin,
   '/api/logout': adminCore.handleLogout,
@@ -45,6 +88,8 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+
+  if (serveBlogRoute(urlPath, res)) return;
 
   let candidates = [];
   if (urlPath === '/admin' || urlPath === '/admin/') candidates = [path.join(ROOT, 'admin', 'index.html')];

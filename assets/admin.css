@@ -57,6 +57,7 @@ html[data-theme="light"] .admin-field>span{color:#6f6e68}
 .admin-input::placeholder{color:#ffffff80}
 .admin-input:focus{outline:2px solid #fff;outline-offset:2px}
 .admin-textarea{min-height:320px;max-height:52vh;overflow-y:auto;resize:vertical;line-height:1.65}
+.admin-seo-textarea{min-height:76px;resize:vertical;line-height:1.5}
 
 /* Password visibility toggle (eye icon inside the input) */
 .admin-password-wrap{position:relative;display:block}
