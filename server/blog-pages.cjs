@@ -496,6 +496,15 @@ function writeSourceBlogPages(rootDir, posts) {
   }
   const slugs = new Set(posts.map((p) => p.slug));
   for (const post of posts) write(path.join(post.slug, 'index.html'), renderPostPage(post, posts));
+  /* Root-level SEO files too: without them a repo-root deploy falls through
+     to the SPA shell for /sitemap.xml and /robots.txt. The sitemap lists
+     only indexable URLs (never /blog/page/<n>/); robots.txt deliberately
+     Allows crawling so the noindex on pagination pages is actually seen. */
+  for (const [name, content] of [['sitemap.xml', renderSitemap(posts)], ['robots.txt', renderRobots()]]) {
+    const to = path.join(rootDir, name);
+    fs.writeFileSync(to, content);
+    written.push(to);
+  }
   if (fs.existsSync(blogDir)) {
     for (const entry of fs.readdirSync(blogDir, { withFileTypes: true })) {
       if (entry.isDirectory() && entry.name !== 'page' && !slugs.has(entry.name)) {
