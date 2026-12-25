@@ -195,8 +195,9 @@ function renderFooter() {
     ['https://www.instagram.com/teo_startup/', 'Instagram'],
     ['https://www.linkedin.com/in/roma-teo/', 'LinkedIn'],
     ['https://www.behance.net/romateo', 'Behance'],
+    ['https://dribbble.com/romateo', 'Dribbble'],
   ].map(([href, label]) => `<a class="cv-modal__btn" href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('');
-  return `<footer class="blog-footer"><nav class="blog-footer__links" aria-label="Социальные сети">${links}</nav></footer>`;
+  return `<footer class="blog-footer"><nav class="blog-footer__links" aria-label="Социальные сети">${links}<button class="cv-modal__btn cv-modal-trigger" type="button">CV</button></nav></footer>`;
 }
 
 function pageShell({ path, titleRuText, titleEnText, descRuText, descEnText, robots, ogType, ogImage, canonical, extraHead = '', structuredData, bodyHtml, bodyData = '' }) {
@@ -243,10 +244,37 @@ function pageShell({ path, titleRuText, titleEnText, descRuText, descEnText, rob
         ${renderFooter()}
       </main>
     </div>
-    <script src="/assets/blog.js?v=2" defer></script>
+    ${renderCvModal()}
+    <script src="/assets/blog.js?v=3" defer></script>
   </body>
 </html>
 `;
+}
+
+/* CV download modal — same markup/groups as the SPA bundle's appended
+   CV modal (assets/index-c7d26b88.js), rendered statically here because
+   blog pages don't load the bundle. Behaviour lives in assets/blog.js. */
+const CV_GROUPS = [
+  ['Brand/Art Director', 'CV_BrandArt_CreativeProducer_RomanChinikailo_RU.pdf', 'CV_BrandArt_CreativeProducer_RomanChinikailo_EN.pdf'],
+  ['Head of Design & Lead UI/UX Designer', 'CV_HeadOfDesign_LeadDesigner_RomanChinikailo_RU.pdf', 'CV_HeadOfDesign_LeadDesigner_RomanChinikailo_EN.pdf'],
+  ['Head of Marketing & Creative Producer', 'CV_HeadOfMarketing_CreativeProducer_RomanChinikailo_RU.pdf', 'CV_HeadOfMarketing_CreativeProducer_RomanChinikailo_EN.pdf'],
+  ['CPO & Product Owner', 'CV_CPO_PO_PM_RomanChinikailo_RU.pdf', 'CV_CPO_PO_PM_RomanChinikailo_EN.pdf'],
+];
+function renderCvModal() {
+  const rows = CV_GROUPS.map(([subtitle, ru, en], i) => `<section class="cv-modal__row" style="--i:${i}">
+        <h3 class="cv-modal__subtitle">${esc(subtitle)}</h3>
+        <div class="cv-modal__actions">
+          <a class="cv-modal__btn" href="/assets/cv/${esc(ru)}" download="${esc(ru)}">RU</a>
+          <a class="cv-modal__btn" href="/assets/cv/${esc(en)}" download="${esc(en)}">EN</a>
+        </div>
+      </section>`).join('\n');
+  return `<div class="cv-modal" id="cv-modal" aria-hidden="true">
+      <div class="cv-modal__panel" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">
+        <button class="cv-modal__close" type="button" data-cv-close aria-label="Закрыть / Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <h2 class="cv-modal__title" id="cv-modal-title">${bilingual('Скачай резюме', 'Download CV')}</h2>
+        ${rows}
+      </div>
+    </div>`;
 }
 
 function personAndSite() {

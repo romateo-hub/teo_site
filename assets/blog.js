@@ -89,5 +89,54 @@
     });
   });
 
+  /* ── CV modal (same behaviour as the SPA bundle's CV modal:
+     open from .cv-modal-trigger, close on ×/backdrop/Escape, focus trap,
+     focus restored to the opener, body scroll locked while open) ─────── */
+  var cvModal = document.getElementById('cv-modal');
+  if (cvModal) {
+    var cvPanel = cvModal.querySelector('.cv-modal__panel');
+    var cvCloseBtn = cvModal.querySelector('[data-cv-close]');
+    var cvOpener = null;
+    function cvFocus(el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+    function cvFocusables() { return Array.from(cvPanel.querySelectorAll('a[href], button:not([disabled])')); }
+    function openCvModal(trigger) {
+      cvOpener = trigger || document.activeElement;
+      cvModal.classList.add('is-open');
+      cvModal.setAttribute('aria-hidden', 'false');
+      if ('inert' in cvPanel) cvPanel.inert = false;
+      document.body.classList.add('cv-modal-open');
+      if (cvCloseBtn) cvFocus(cvCloseBtn);
+    }
+    function closeCvModal() {
+      if (!cvModal.classList.contains('is-open')) return;
+      cvModal.classList.remove('is-open');
+      cvModal.setAttribute('aria-hidden', 'true');
+      if ('inert' in cvPanel) cvPanel.inert = true;
+      document.body.classList.remove('cv-modal-open');
+      if (cvOpener && typeof cvOpener.focus === 'function') cvFocus(cvOpener);
+    }
+    document.querySelectorAll('.cv-modal-trigger').forEach(function (trigger) {
+      trigger.addEventListener('click', function (event) {
+        event.preventDefault();
+        openCvModal(trigger);
+      });
+    });
+    cvModal.addEventListener('click', function (event) {
+      if (event.target === cvModal || (event.target.closest && event.target.closest('[data-cv-close]'))) closeCvModal();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (!cvModal.classList.contains('is-open')) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeCvModal(); return; }
+      if (event.key === 'Tab') {
+        var items = cvFocusables();
+        if (!items.length) return;
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); cvFocus(last); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); cvFocus(first); }
+      }
+    });
+  }
+
   applyLang(document.documentElement.lang === 'en' ? 'en' : 'ru');
 })();

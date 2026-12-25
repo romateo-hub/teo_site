@@ -26,28 +26,34 @@ const MIME = {
   '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain',
 };
 
-const blogPages = require('../server/blog-pages.cjs');
-
 /* Always load the CURRENT admin-core/blog-pages code, never the copy cached
    in memory at server start: static files are read fresh from disk on every
    request, so a long-running server would otherwise serve the new admin
    form while its API still runs the old code (e.g. silently dropping the
-   SEO description fields added after the server was started). */
+   SEO description fields added after the server was started), and would
+   render blog pages (footer, pagination, post layout) from the old
+   generator as well. */
+function freshModule(rel) {
+  delete require.cache[require.resolve(rel)];
+  return require(rel);
+}
 function freshAdminCore() {
-  for (const rel of ['../server/admin-core.cjs', '../server/blog-pages.cjs']) {
-    delete require.cache[require.resolve(rel)];
-  }
-  return require('../server/admin-core.cjs');
+  freshModule('../server/blog-pages.cjs');
+  return freshModule('../server/admin-core.cjs');
+}
+function freshBlogPages() {
+  return freshModule('../server/blog-pages.cjs');
 }
 
-function readBlogPosts() {
+function readBlogPosts(blogPages) {
   try { return blogPages.getPosts(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'telegram-feed.json'), 'utf8'))); }
   catch { return []; }
 }
 /* Pre-rendered blog routes, generated from the feed on every request so a
    post saved in /admin shows up immediately (same output as `npm run build`). */
 function serveBlogRoute(urlPath, res) {
-  const posts = readBlogPosts();
+  const blogPages = freshBlogPages();
+  const posts = readBlogPosts(blogPages);
   const send = (status, html, extra = {}) => {
     res.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...extra });
     res.end(html);
