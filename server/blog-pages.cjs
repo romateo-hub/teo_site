@@ -265,14 +265,19 @@ function authorBlock(post) {
     </div>`;
 }
 
-function headActions(post) {
+function headActions(post, { showPermalink = true } = {}) {
   const url = postUrl(post);
   const tRu = titleRu(post);
   const orig = post.url
     ? `<a href="${esc(post.url)}" target="_blank" rel="noopener noreferrer" aria-label="${bilingualText(`Открыть оригинал в Instagram: ${tRu}`, `Open the original on Instagram: ${titleEn(post) || tRu}`)}" title="Instagram ↗">↗</a>`
     : '';
+  /* The article/permalink icon links to the post itself, so it only makes
+     sense in blog-list previews — not on the single-post page. */
+  const permalink = showPermalink
+    ? `<a class="blog-post__permalink" href="${url}" aria-label="${esc(`Открыть статью: ${tRu}`)}" title="${bilingualText('Читать статью', 'Read the article')}">${ARTICLE_SVG}</a>`
+    : '';
   return `<div class="blog-post__head-actions">
-      <a class="blog-post__permalink" href="${url}" aria-label="${esc(`Открыть статью: ${tRu}`)}" title="${bilingualText('Читать статью', 'Read the article')}">${ARTICLE_SVG}</a>
+      ${permalink}
       ${orig}
     </div>`;
 }
@@ -293,7 +298,7 @@ function mediaBlock(post, altRu) {
 
 /** One post card. On list pages the body is truncated like the SPA card did;
  *  `full` renders the complete text (single-post page). */
-function renderPostCard(post, { full = false, headingTag = 'h2', showTitle = true } = {}) {
+function renderPostCard(post, { full = false, headingTag = 'h2', showTitle = true, showPermalink = true } = {}) {
   const tRu = titleRu(post);
   const tEn = titleEn(post);
   const rawRu = bodyRu(post);
@@ -312,7 +317,7 @@ function renderPostCard(post, { full = false, headingTag = 'h2', showTitle = tru
   return `<article class="blog-post" itemscope itemtype="https://schema.org/BlogPosting" id="${esc(post.slug)}">
     <div class="blog-post__head">
       ${authorBlock(post)}
-      ${headActions(post)}
+      ${headActions(post, { showPermalink })}
     </div>
     ${showTitle && tRu ? `<${headingTag} class="blog-post__title" itemprop="headline"><a class="blog-post__title-link" href="${url}">${bilingual(richText(tRu), tEn ? richText(tEn) : '')}</a></${headingTag}>` : ''}
     ${(shownRu || shownEn) ? `<div class="blog-post__text" itemprop="articleBody">${bilingual(richText(shownRu), shownEn && shownEn !== shownRu ? richText(shownEn) : '')}</div>` : ''}
@@ -422,7 +427,7 @@ function renderPostPage(post, posts) {
               <h1 itemprop="headline">${bilingual(richText(titleRuText), titleEnText !== titleRuText ? richText(titleEnText) : '')}</h1>
             </div>
           </header>
-          ${renderPostCard(post, { full: true, showTitle: false })}
+          ${renderPostCard(post, { full: true, showTitle: false, showPermalink: false })}
           ${pager}
         </section>`;
   return pageShell({
