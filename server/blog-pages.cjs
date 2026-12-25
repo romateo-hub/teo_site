@@ -192,7 +192,6 @@ function renderHeader(currentPath) {
 
 function renderFooter() {
   const links = [
-    ['https://t.me/romateo', 'Telegram'],
     ['https://www.instagram.com/teo_startup/', 'Instagram'],
     ['https://www.linkedin.com/in/roma-teo/', 'LinkedIn'],
     ['https://www.behance.net/romateo', 'Behance'],
@@ -233,7 +232,7 @@ function pageShell({ path, titleRuText, titleEnText, descRuText, descEnText, rob
     <meta name="color-scheme" content="light" />
     ${extraHead}
     <link rel="stylesheet" crossorigin href="/assets/index-Dur__Kta.css">
-    <link rel="stylesheet" href="/assets/blog.css?v=3">
+    <link rel="stylesheet" href="/assets/blog.css?v=4">
     <script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>
   </head>
   <body${bodyData ? ` ${bodyData}` : ''} data-path="${esc(path)}" data-title-ru="${esc(titleRuText)}" data-title-en="${esc(titleEnText || titleRuText)}" data-desc-ru="${esc(descRuText)}" data-desc-en="${esc(descEnText || descRuText)}">

@@ -33,6 +33,10 @@ html[data-theme="light"] .blog-post .blog-post__title{color:#17181a}
 
 /* Pagination (/blog/page/<n>/ is noindex; links stay followable) */
 .blog-pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:32px}
+/* Arrow + label inside pill buttons: the literal space text node is
+   stripped between flex items, so separate them with a real gap. */
+.blog-pagination .cv-modal__btn,
+.blog-post-nav .cv-modal__btn{gap:8px}
 .blog-pagination .blog-pagination__current{background:#fff;color:#17181a}
 html[data-theme="light"] .blog-pagination .blog-pagination__current{background:#17181a;color:#fff}
 .blog-pagination__disabled{opacity:.45;pointer-events:none}
