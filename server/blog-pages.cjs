@@ -232,7 +232,7 @@ function pageShell({ path, titleRuText, titleEnText, descRuText, descEnText, rob
     <meta name="color-scheme" content="light" />
     ${extraHead}
     <link rel="stylesheet" crossorigin href="/assets/index-Dur__Kta.css">
-    <link rel="stylesheet" href="/assets/blog.css?v=4">
+    <link rel="stylesheet" href="/assets/blog.css?v=5">
     <script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>
   </head>
   <body${bodyData ? ` ${bodyData}` : ''} data-path="${esc(path)}" data-title-ru="${esc(titleRuText)}" data-title-en="${esc(titleEnText || titleRuText)}" data-desc-ru="${esc(descRuText)}" data-desc-en="${esc(descEnText || descRuText)}">

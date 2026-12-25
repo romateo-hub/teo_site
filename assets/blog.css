@@ -4,6 +4,14 @@
    permalink icon next to the original-post link. RU is the crawlable
    default; EN blocks are revealed by html[lang="en"] (set pre-paint). */
 
+/* Hero description under the page heading: the bundle styles its spans
+   white-space:nowrap (short hero lines elsewhere), which stretches the
+   long blog description past the viewport on mobile. Constrain the width
+   and allow wrapping on blog pages only. */
+.blog-page .rd-hero__copy{min-width:0;max-width:100%}
+.blog-page .rd-hero__copy p{max-width:min(640px,100%);margin-inline:auto}
+.blog-page .rd-hero__copy p span{white-space:normal}
+
 html:not([lang="en"]) [data-blog-lang="en"]{display:none}
 html[lang="en"] [data-blog-lang="ru"]{display:none}
 /* EN blocks are generated with the `hidden` attribute (RU is the crawlable
