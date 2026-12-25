@@ -124,7 +124,7 @@
       ],
       "video": null,
       "poster": null,
-      "datetime": "2026-12-15T12:00:00+00:00",
+      "datetime": "2026-12-15T12:00:00.000Z",
       "url": "https://www.instagram.com/p/DfpKb4ygu-Y/?img_index=1",
       "videoUnavailable": false,
       "mediaSources": {
@@ -139,5 +139,5 @@
       "slug": "300-postov-lyublyu-otmechat-kruglye-cifry"
     }
   ],
-  "updatedAt": "2026-12-25T10:20:36.294Z"
+  "updatedAt": "2026-12-25T10:36:11.933Z"
 }

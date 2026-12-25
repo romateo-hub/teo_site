@@ -26,8 +26,19 @@ const MIME = {
   '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain',
 };
 
-const adminCore = require('../server/admin-core.cjs');
 const blogPages = require('../server/blog-pages.cjs');
+
+/* Always load the CURRENT admin-core/blog-pages code, never the copy cached
+   in memory at server start: static files are read fresh from disk on every
+   request, so a long-running server would otherwise serve the new admin
+   form while its API still runs the old code (e.g. silently dropping the
+   SEO description fields added after the server was started). */
+function freshAdminCore() {
+  for (const rel of ['../server/admin-core.cjs', '../server/blog-pages.cjs']) {
+    delete require.cache[require.resolve(rel)];
+  }
+  return require('../server/admin-core.cjs');
+}
 
 function readBlogPosts() {
   try { return blogPages.getPosts(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'telegram-feed.json'), 'utf8'))); }
@@ -71,11 +82,11 @@ function serveBlogRoute(urlPath, res) {
   return false;
 }
 const API_ROUTES = {
-  '/api/login': adminCore.handleLogin,
-  '/api/logout': adminCore.handleLogout,
-  '/api/me': adminCore.handleMe,
-  '/api/posts': adminCore.handlePosts,
-  '/api/instagram': adminCore.handleInstagram,
+  '/api/login': (req, res) => freshAdminCore().handleLogin(req, res),
+  '/api/logout': (req, res) => freshAdminCore().handleLogout(req, res),
+  '/api/me': (req, res) => freshAdminCore().handleMe(req, res),
+  '/api/posts': (req, res) => freshAdminCore().handlePosts(req, res),
+  '/api/instagram': (req, res) => freshAdminCore().handleInstagram(req, res),
 };
 
 const server = http.createServer((req, res) => {
