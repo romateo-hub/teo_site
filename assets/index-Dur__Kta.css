@@ -337,12 +337,12 @@ html[data-theme="light"] .rd-identity__avatar::before{
    "See my work in action" (156px square covers, 40px radius, 10px gap,
    edge fade mask), without the surrounding panel/captions. The track is
    two identical groups translating -50% for a seamless loop. */
-.about-work-marquee{width:100%;max-width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0%,#000 25%,#000 75%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to right,rgba(0,0,0,0) 0%,#000 25%,#000 75%,rgba(0,0,0,0) 100%)}
-.about-work-marquee__track{display:flex;width:max-content;animation:about-work-marquee-scroll 36s linear infinite;will-change:transform}
+.about-work-marquee{width:100%;max-width:100%;overflow:hidden;position:relative}.about-work-marquee::before,.about-work-marquee::after{content:"";position:absolute;top:0;bottom:0;width:25%;z-index:2;pointer-events:none}.about-work-marquee::before{left:0;background:linear-gradient(to right,#000,transparent)}.about-work-marquee::after{right:0;background:linear-gradient(to left,#000,transparent)}html[data-theme="light"] .about-work-marquee::before{background:linear-gradient(to right,#fff,transparent)}html[data-theme="light"] .about-work-marquee::after{background:linear-gradient(to left,#fff,transparent)}
+.about-work-marquee__track{display:flex;width:max-content;animation:about-work-marquee-scroll 36s linear infinite;will-change:transform;backface-visibility:hidden}.about-work-marquee.is-offscreen .about-work-marquee__track{animation-play-state:paused}
 .about-work-marquee:hover .about-work-marquee__track{animation-play-state:paused}
 .about-work-marquee__group{display:flex;flex:none;align-items:center;gap:10px;padding-right:10px}
 .about-work-marquee__item{position:relative;display:block;flex:none;width:156px;height:156px;border-radius:40px;overflow:hidden;border:1px solid rgba(151,168,186,.2)}
 .about-work-marquee__item img{display:block;width:100%;height:100%;object-fit:cover}
 .about-work-marquee__item:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@keyframes about-work-marquee-scroll{to{transform:translateX(-50%)}}
+@keyframes about-work-marquee-scroll{to{transform:translate3d(-50%,0,0)}}
 @media (prefers-reduced-motion:reduce){.about-work-marquee__track{animation:none}}
