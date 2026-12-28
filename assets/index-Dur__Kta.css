@@ -439,16 +439,53 @@ html[data-theme="light"] .rd-hero__card:focus-visible{outline-color:#17181a}
    the tags paint the rgba(0,0,0,.1) + blur(10px) fill on their :before
    layer (revealed on card hover); the role badge is always visible, so
    the fill sits on the badge element itself — same look, no hover state. */
-.rd-hero__badge{position:absolute;z-index:4;left:50%;bottom:calc((((var(--hero-gap) * 2) + var(--gap)) / 2) + 10px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-height:39px;max-width:calc(100% - 16px);margin:0;padding:8px 16px;border:1px solid transparent;border-radius:999px;background:rgba(0,0,0,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14px;font-weight:400;line-height:1.25;white-space:nowrap}
-.rd-hero__badge .rd-hero__slide{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-html[data-theme="light"] .rd-hero__badge .rd-hero__slide{color:#fff}
+/* Unified hero overlay: badge + slogan + tagline live in ONE flex column
+   over the photo fan. Vertical rhythm is driven by two tokens so every
+   breakpoint keeps its own gaps without absolute-position drift:
+     --hero-badge-gap  badge → slogan
+     --hero-desc-gap   slogan → tagline
+     --hero-badge-bottom  badge bottom offset from the fan bottom (desktop
+       recipe reused verbatim: (((--hero-gap * 2) + --gap) / 2) + 10px) */
+.rd-home .rd-hero .rd-hero__copy{
+  --hero-badge-gap:0px;
+  --hero-desc-gap:16px;
+  --hero-section-gap:48px;
+  --hero-copy-drop:0px;
+  --hero-badge-bottom:calc((((var(--hero-gap) * 2) + var(--gap)) / 2) + 10px);
+  position:relative;z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  /* The parent .rd-hero is a flex column with a 48px/32px gap, so pull the
+     overlay up by badge height + bottom offset + that gap, minus any
+     breakpoint-specific drop, to place the badge over the exact spot on the fan. */
+  margin-top:calc((var(--hero-badge-bottom) + 39px + var(--hero-section-gap) - var(--hero-copy-drop)) * -1);
+}
+/* Badge is a fixed-size anchor centred in the overlay (no background, no
+   width of its own): every role is a separate glass pill in the same grid cell,
+   so switching slides never resizes the badge — the whole pill animates in/out
+   with the same .rd-hero__slide transition as the headline. */
+.rd-hero__badge{display:grid;place-items:center;width:100%;height:39px;max-width:calc(100% - 16px);margin:0;padding:0 8px;color:#fff;font-size:14px;font-weight:400;line-height:1.25;white-space:nowrap;pointer-events:none}
+.rd-hero__badge-pill{grid-area:1 / 1;justify-self:center;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:.3em;min-height:39px;max-width:100%;padding:8px 16px;border:1px solid transparent;border-radius:999px;background:rgba(0,0,0,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
+html[data-theme="light"] .rd-hero__badge-pill{color:#fff}
 .rd-hero__badge .rd-hero__prefix{color:rgba(255,255,255,.65)}
-/* Badge + slogan lifted 30px over the fan (badge bottom +30px at its rule,
-   copy margin -30px here); stats and the sections below follow in flow. */
-.rd-home .rd-hero .rd-hero__copy{position:relative;z-index:5;margin-top:calc((var(--hero-gap) * -2) - 30px)}
+.rd-hero__copy h1.rd-hero__rotator{margin:var(--hero-badge-gap) 0 0}
+.rd-hero__copy .rd-hero__tagline{margin:var(--hero-desc-gap) 0 0}
 .rd-hero__accent{background-image:linear-gradient(90deg,#6354D2 0%,#4BA8EC 33%,#65D2BD 66%,#7BD491 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (width<=768px){
+  .rd-home .rd-hero .rd-hero__copy{--hero-badge-gap:4px}
+}
 @media (width<=700px){
   .rd-hero{--rd-hero-img-h:min(280px,44vw)}
+  .rd-home .rd-hero{--t-hero:clamp(20px,5.8vw,28px)}
+  /* Mobile: 8px between badge and slogan (badge sits 8px above the slogan
+     at its current position), and 8px between slogan and tagline. */
+  .rd-home .rd-hero .rd-hero__copy{--hero-badge-gap:8px;--hero-desc-gap:8px;--hero-section-gap:32px;--hero-copy-drop:20px;--hero-badge-bottom:calc((((var(--hero-gap) * 2) + var(--gap)) / 2) + 10px)}
+  /* Two fixed, non-wrapping slogan lines on mobile: no height changes as
+     slides rotate, so neither the slogan nor the text below it jumps. */
+  .rd-hero h1.rd-hero__rotator{width:100%;white-space:nowrap}
+  .rd-hero__line{white-space:nowrap}
+  .rd-hero__mask{display:inline-grid;width:auto;max-width:100%;height:1.22em}
+  .rd-hero__slide{white-space:nowrap;overflow-wrap:normal}
+  .rd-hero__card:focus-visible,.rd-hero__card-media{border-radius:24px}
   .rd-hero__badge{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.rd-hero__card,.rd-hero__card-img{transition:none}}
@@ -460,7 +497,7 @@ html[data-theme="light"] .rd-hero__badge .rd-hero__slide{color:#fff}
 .rd-hero h1.rd-hero__rotator{font-size:var(--t-hero)}
 @media (width<=1100px){.rd-home .rd-hero{--t-hero:clamp(44px,5.2vw,56px)}}
 @media (width<=768px){.rd-home .rd-hero{--t-hero:clamp(32px,5.8vw,44px)}}
-@media (width<=480px){.rd-home .rd-hero{--t-hero:clamp(28px,8vw,36px)}}
+@media (width<=480px){.rd-home .rd-hero{--t-hero:clamp(20px,6.2vw,26px)}}
 /* Slogan line distance: 66px baseline-to-baseline at the desktop
    72px grade (= .9167em, scaled proportionally on smaller grades).
    Line boxes stay 1.22em (mask height unchanged, so glyphs are not

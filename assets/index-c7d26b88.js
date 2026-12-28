@@ -1680,13 +1680,13 @@ ${h.split(`{id}`).join(S)}`:le}),(0,R.jsxs)(`div`,{...b,ref:de,"data-beam":S,"da
   const SLIDES={
     ru:[
       {parts:[`Создаю яркие`,`бренды и айдентику`],accent:`Создаю`,role:`Brand/Art Director`},
-      {parts:[`Строю сильные`,`процессы, команды и продукты`],accent:`Строю`,role:`Head of Design & Lead UI/UX Designer`},
+      {parts:[`Строю сильные`,`продукты и команды`],accent:`Строю`,role:`Head of Design & Lead UI/UX Designer`},
       {parts:[`Эффективно продвигаю`,`бренды`],accent:`продвигаю`,role:`Head of Marketing & Creative Producer`},
       {parts:[`Нахожу чёткую`,`стратегию и видение`],accent:`Нахожу`,role:`CPO & Product Owner`}
     ],
     en:[
       {parts:[`Create bright`,`Brand & Identity`],accent:`Create`,role:`Brand/Art Director`},
-      {parts:[`Build strong`,`Process, Teams & Products`],accent:`Build`,role:`Head of Design & Lead UI/UX Designer`},
+      {parts:[`Build strong`,`Products & Teams`],accent:`Build`,role:`Head of Design & Lead UI/UX Designer`},
       {parts:[`Drive high-impact`,`Brands`],accent:`Drive`,role:`Head of Marketing & Creative Producer`},
       {parts:[`Find clear`,`Strategy & Vision`],accent:`Find`,role:`CPO & Product Owner`}
     ]
@@ -1738,14 +1738,17 @@ ${h.split(`{id}`).join(S)}`:le}),(0,R.jsxs)(`div`,{...b,ref:de,"data-beam":S,"da
     return out;
   };
   const actionLine=(partIdx)=>(0,R.jsx)(`span`,{className:`rd-hero__line`,children:(0,R.jsx)(`span`,{className:`rd-hero__mask`,children:slides.map((slide,i)=>(0,R.jsx)(`span`,{className:slideClass(i),"aria-hidden":i===index?void 0:!0,children:partIdx===0?withAccent(slide.parts[0],slide.accent):slide.parts[1]},`action-${partIdx}-${i}`))})});
-  const badge=(0,R.jsx)(`p`,{className:`rd-hero__badge`,children:(0,R.jsx)(`span`,{className:`rd-hero__mask`,children:slides.map((slide,i)=>(0,R.jsxs)(`span`,{className:slideClass(i),"aria-hidden":i===index?void 0:!0,children:[(0,R.jsx)(`span`,{className:`rd-hero__prefix`,children:lang===`en`?`as`:`как`}),` ${slide.role}`]},`badge-${i}`))})});
+  /* Each role gets its own glass pill stacked in the same grid cell: the badge
+     container never resizes when the text changes, and the whole pill slides
+     in/out with the same .rd-hero__slide transition as the headline text. */
+  const badge=(0,R.jsx)(`p`,{className:`rd-hero__badge`,children:slides.map((slide,i)=>(0,R.jsxs)(`span`,{className:`rd-hero__slide rd-hero__badge-pill${i===index?` is-active`:i===prev?` is-leave`:``}`,"aria-hidden":i===index?void 0:!0,children:[(0,R.jsx)(`span`,{className:`rd-hero__prefix`,children:lang===`en`?`as`:`как`}),slide.role]},`badge-${i}`))});
   const fan=(0,R.jsx)(`div`,{className:`rd-hero__fan`,children:PHOTOS.map((photo,i)=>{
     const pos=fanPos(i);
     const centered=pos===0;
     return (0,R.jsxs)(`button`,{type:`button`,className:`rd-hero__card`,"data-pos":pos,tabIndex:centered?-1:0,"aria-label":lang===`en`?`Bring photo ${i+1} to the front`:`Вывести фото ${i+1} на передний план`,onClick:()=>selectCard(i),children:(0,R.jsxs)(`span`,{className:`rd-hero__card-media`,children:[(0,R.jsx)(`img`,{className:`rd-hero__card-img`,src:photo.src,alt:``,width:686,height:960,loading:centered?`eager`:`lazy`,decoding:`async`,fetchPriority:centered?`high`:void 0}),(0,R.jsx)(`img`,{className:`rd-hero__card-img rd-hero__card-img--blur`,src:photo.src,alt:``,width:686,height:960,loading:`lazy`,decoding:`async`,"aria-hidden":`true`})]})},photo.src);
   })});
-  const stage=(0,R.jsxs)(`div`,{className:`rd-hero__stage`,children:[(0,R.jsx)(`div`,{className:`rd-hero__glow rd-hero__glow--left`,"aria-hidden":`true`}),(0,R.jsx)(`div`,{className:`rd-hero__glow rd-hero__glow--right`,"aria-hidden":`true`}),fan,badge]});
-  return (0,R.jsxs)(R.Fragment,{children:[stage,(0,R.jsxs)(`div`,{className:`rd-hero__copy`,children:[(0,R.jsxs)(`h1`,{id:`rd-title`,className:`rd-hero__rotator`,children:[actionLine(0),actionLine(1)]}),(0,R.jsxs)(`p`,{children:`Web3. Crypto. AI. Fitness/Sport. Fintech. Real Estate.`})]})]})
+  const stage=(0,R.jsxs)(`div`,{className:`rd-hero__stage`,children:[(0,R.jsx)(`div`,{className:`rd-hero__glow rd-hero__glow--left`,"aria-hidden":`true`}),(0,R.jsx)(`div`,{className:`rd-hero__glow rd-hero__glow--right`,"aria-hidden":`true`}),fan]});
+  return (0,R.jsxs)(R.Fragment,{children:[stage,(0,R.jsxs)(`div`,{className:`rd-hero__copy`,children:[badge,(0,R.jsxs)(`h1`,{id:`rd-title`,className:`rd-hero__rotator`,children:[actionLine(0),actionLine(1)]}),(0,R.jsxs)(`p`,{className:`rd-hero__tagline`,children:`Web3. Crypto. AI. Fitness/Sport. Fintech. Real Estate.`})]})]})
 }
 function RdCursorView({lang:e}){const ref=(0,_.useRef)(null);(0,_.useEffect)(()=>{
     if(!window.matchMedia(`(hover:hover) and (pointer:fine)`).matches)return;
