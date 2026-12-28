@@ -130,5 +130,26 @@ for (const f of copied.filter((f) => /\.(?:html|js|css)$/.test(f.file))) {
   scanRefs(fs.readFileSync(path.join(DIST, f.file), 'utf8'));
 }
 if (brokenRefs.size) { console.error('  BROKEN REFS:', [...brokenRefs].join(', ')); ok = false; }
+
+/* no hotlinked images: browser-served files must reference local /assets|img
+   paths only. Allowlist: the Yandex.Metrika <noscript> pixel and absolute
+   URLs on our own domain (og:image). Server-only code (server/, api/) is not
+   scanned — it fetches Instagram images server-side and stores them locally
+   (see fetchInstagramImage in server/admin-core.cjs). */
+const hotlinks = new Set();
+const scanHotlinks = (text, file) => {
+  const t = text.replace(/https:\/\/mc\.yandex\.ru\/watch\/\d+/g, '').replace(/https:\/\/teo\.by\//g, '/');
+  const pats = [
+    /<(?:img|source|video)\b[^>]*?(?:src|srcSet|poster)\s*=\s*["']https?:\/\//gi,
+    /<meta\b[^>]*?(?:og:image|twitter:image)[^>]*?content\s*=\s*["']https?:\/\//gi,
+    /url\(\s*["']?https?:\/\//gi,
+    /["'`](https?:\/\/[^"'`\s]+\.(?:png|jpe?g|gif|webp|svg|avif)(?:\?[^"'`]*)?)["'`]/gi,
+  ];
+  for (const p of pats) for (const m of t.matchAll(p)) hotlinks.add(`${file}: ${m[0].slice(0, 80)}`);
+};
+for (const f of copied.filter((x) => /\.(?:html|js|css|json)$/.test(x.file) && !x.file.startsWith('api/'))) {
+  scanHotlinks(fs.readFileSync(path.join(DIST, f.file), 'utf8'), f.file);
+}
+if (hotlinks.size) { console.error('  HOTLINKED IMAGES:', [...hotlinks].join('\n    ')); ok = false; }
 console.log(ok ? 'sanity: OK' : 'sanity: FAILED');
 process.exitCode = ok ? 0 : 1;

@@ -301,7 +301,11 @@ function sortPostsByDate(posts) {
   posts.sort((a, b) => (Date.parse(b.datetime) || 0) - (Date.parse(a.datetime) || 0));
 }
 
-/* ── Instagram image (same source the stored feed posts came from) ───────── */
+/* ── Instagram image (same source the stored feed posts came from) ──────────
+   Server-side ingestion ONLY: the fetched bytes are saved locally by
+   saveImage() (assets/blog/<shortcode>-instagram.jpg) and the feed stores
+   that local path. Never put the Instagram/CDN URL into a post — browsers
+   must not hotlink third-party images (build.mjs fails on those). */
 async function fetchInstagramImage(url) {
   const code = instagramShortcode(url);
   if (!code) throw new Error('Ссылка должна вести на пост Instagram / Link must be an Instagram post');
